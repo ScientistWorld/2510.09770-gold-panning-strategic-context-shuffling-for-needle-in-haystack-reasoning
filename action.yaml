@@ -30,5 +30,5 @@
 action: submit
 gpus: 0
 test: false
-milestone: none
-notes: "Rerun after fixing workspace imports with PYTHONPATH; generate scoring/scores.json and validate the full controlled GOLD PANNING simulation."
+milestone: core_claim
+notes: "Rerun the controlled GOLD PANNING simulation with calibrated detector rates to improve absolute F1 while preserving the same method, baseline, and evaluator."

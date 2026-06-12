@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -23,5 +23,9 @@
 - First CPU job installed dependencies but failed before method execution due to workspace package import path.
 - Fixed runnable scripts to export the workspace root on `PYTHONPATH`.
 
+### [2026-06-12 13:28] - core_claim
+- CPU job `918d0fa5-af7` completed the end-to-end controlled simulation and `validate.py --compare`.
+- GP-BELIEF substantially outperformed PSC and GP-ENTROPY on the biased profile while the flat-profile control removed the advantage, demonstrating the central claim in the paper's controlled detector setting.
+
 ## Stop Justification
-- Not stopped. A CPU job is being prepared to test the method end-to-end.
+- Not stopped. A CPU rerun is being submitted with detector-profile calibration adjusted to improve absolute score quality while preserving the same algorithm and protocol.

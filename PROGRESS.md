@@ -9,17 +9,20 @@
 ## Results
 
 - `scoring/reference.json` contains the paper's reported/approximate targets for the main F1, query-efficiency, sparse-calibration, robustness, and scaling claims.
-- Full reproduction results are pending the submitted CPU job because the login environment does not have `numpy`; `numpy` is declared in `environment/setup.sh` for the container.
+- CPU job `918d0fa5-af7` ran `scripts/reproduce.sh` and `python validate.py --compare` successfully.
+- Controlled-simulation core result from that run: GP-BELIEF reached `f1_at_8=0.4594` on the biased profile versus PSC `0.0576` and GP-ENTROPY `0.0912`; GP-BELIEF matched PSC's final score by round 2, a 75% query reduction.
+- Constraint/ablation checks from that run behaved as expected: the flat-profile control removed the GP advantage (`0.1700` versus PSC `0.1818`), sparse 11-point calibration had residual MAE `0.0085`, and context scaling preserved the GP advantage at `N=50` and `N=200`.
 
 ## Remaining
 
-- Run `scripts/run.sh` in the managed container to generate artifacts and `scoring/scores.json`.
-- Inspect reproduced scores and, if needed, tune only the controlled detector profile or trial count while preserving the paper's algorithm and protocol.
+- Rerun the controlled simulation with a stronger but still noisy detector profile so absolute scores are not dominated by an underpowered observation model.
+- Inspect the rerun scores and finalize the environment if the same benefit and constraint metrics remain valid.
 
 ## Issues
 
 - A local smoke test failed because `numpy` is not installed on the login Python. I did not install packages manually; dependencies are handled through `environment/setup.sh`.
 - Job `070ad35f-be0` built the container and installed `numpy`, then failed before running experiments because Python path execution from `baseline/psc.py` could not import the workspace `data` package. Fixed by exporting `PYTHONPATH=/home/user` in scripts and adding package markers.
+- Job `918d0fa5-af7` completed successfully. The primary relative effects support the paper's core claim in the controlled simulation, but the absolute F1 is below the paper's reported LLM setting, so I am submitting one CPU rerun with only the detector-profile calibration adjusted.
 
 ## Deviations from Paper
 

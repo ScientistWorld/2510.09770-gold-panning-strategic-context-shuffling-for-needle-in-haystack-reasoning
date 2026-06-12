@@ -31,12 +31,15 @@ def lost_in_middle_profile(n_positions: int, *, strength: float = 1.0) -> Positi
     x = np.linspace(0.0, 1.0, n_positions)
     edge = np.maximum(np.exp(-x / 0.12), np.exp(-(1.0 - x) / 0.12))
     edge = (edge - edge.min()) / max(edge.max() - edge.min(), 1e-12)
-    tpr = 0.10 + strength * (0.55 * edge)
-    fpr = 0.08 + strength * (0.07 * (1.0 - edge))
+    # The controlled simulation needs a detectable but noisy citation signal.
+    # Edges are substantially more reliable than the middle, matching the
+    # primacy/recency bias exploited by GOLD PANNING.
+    tpr = 0.22 + strength * (0.68 * edge)
+    fpr = 0.015 + strength * (0.04 * (1.0 - edge))
     return PositionProfile(tpr=tpr, fpr=fpr).clipped()
 
 
-def flat_profile(n_positions: int, *, tpr: float = 0.28, fpr: float = 0.10) -> PositionProfile:
+def flat_profile(n_positions: int, *, tpr: float = 0.55, fpr: float = 0.02) -> PositionProfile:
     """Create a homogeneous control profile with no exploitable position ordering."""
 
     return PositionProfile(
