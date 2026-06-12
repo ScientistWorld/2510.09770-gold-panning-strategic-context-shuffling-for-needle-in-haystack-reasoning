@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Rerun controlled checks and scaled real FLenQA/PIR Qwen after improving the one-hop citation prompt and preserving longer evidence documents. Expect stronger real absolute F1 while preserving GP-BELIEF's PSC/query-efficiency advantage."
+notes: "Rerun after reverting the anti-diagnostic long-document real prompt and scaling the FLenQA/Qwen setting to N=20, 32 instances, and stronger sparse calibration. Goal is to recover real GP-BELIEF advantage with nontrivial absolute F1."
