@@ -4,5 +4,5 @@
 action: done
 gpus: 0
 test: false
-milestone: core_claim_plus
-notes: "Packaged controlled-simulation reproduction of GOLD PANNING. Scores validate and cover the core claim plus flat-profile control, sparse calibration, mismatch robustness, and context scaling."
+milestone: secondary_claims
+notes: "Continuation audit found the controlled-simulation reproduction intact. Restored secondary_claims: implementation is GOLD PANNING, final container job passed validation, and scores cover core plus secondary controlled claims."
