@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
-gpus: 1
+action: submit
+gpus: 0
 test: false
 milestone: none
-notes: ""
+notes: "Run the full controlled GOLD PANNING simulation reproduction, generate scoring/scores.json, and validate against reference.json."
