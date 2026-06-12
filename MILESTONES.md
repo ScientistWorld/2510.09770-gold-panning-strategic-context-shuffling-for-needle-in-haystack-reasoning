@@ -32,4 +32,4 @@
 - Reproduced the core biased-profile result at paper-scale absolute F1, plus query efficiency, flat-profile control, sparse calibration, calibration-mismatch robustness, and context-scaling behavior.
 
 ## Stop Justification
-- Stopping at `secondary_claims`. The reusable gym is complete for the paper's controlled detector setting, including method, baseline, evaluation, constraints, packaging, and final scores. Higher milestones would require the full real-LLM FLenQA/MDQA benchmark suite, which is outside this scaled reproduction.
+- Completed at milestone `secondary_claims`.
