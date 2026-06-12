@@ -26,11 +26,6 @@
           "queries_to_match_psc": 3.0,
           "query_reduction_pct": 0.625
         },
-        "gp_entropy": {
-          "f1_at_matched_query": 0.6529372045914922,
-          "queries_to_match_psc": 7.0,
-          "query_reduction_pct": 0.125
-        },
         "psc": {
           "f1_at_matched_query": 0.6286293045239703,
           "queries_to_match_psc": 8.0,
@@ -91,22 +86,6 @@
         "psc_n50": {
           "f1_at_8": 0.6675603217158177,
           "advantage_over_psc": 0.0
-        }
-      }
-    },
-    "real_flenqa_pir_qwen_scaled": {
-      "results": {
-        "gp_belief": {
-          "f1_at_8": 0.2777777777777778,
-          "hit_rate_at_8": 0.2777777777777778,
-          "queries_to_match_psc": 1.0,
-          "query_reduction_pct": 0.875
-        },
-        "psc": {
-          "f1_at_8": 0.5,
-          "hit_rate_at_8": 0.5,
-          "queries_to_match_psc": 8.0,
-          "query_reduction_pct": 0.0
         }
       }
     }

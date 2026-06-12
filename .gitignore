@@ -71,6 +71,7 @@ trajectory/
 outputs/
 logs/
 jobs/
+.nv/
 .venv/
 venv/
 env/

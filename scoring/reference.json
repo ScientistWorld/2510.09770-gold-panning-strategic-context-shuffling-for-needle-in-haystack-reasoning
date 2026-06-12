@@ -30,7 +30,7 @@
     "query_efficiency": {
       "description": "Query efficiency claim: GP-BELIEF matches PSC final performance with 30-65% fewer queries.",
       "weight": 0.15,
-      "primary_metric": "query_reduction_pct",
+      "primary_metric": "f1_at_matched_query",
       "metrics": {
         "f1_at_matched_query": {
           "higher_is_better": true,

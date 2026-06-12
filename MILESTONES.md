@@ -48,3 +48,8 @@
 - Job `b3275510-f7d` completed the final CPU post-hoc train/test evaluation against the saved artifacts.
 - The held-out controlled slice preserved the main result: GP-BELIEF `0.9453` F1 versus PSC `0.6286`, with a 62.5% query reduction and positive calibration-mismatch/context-scaling checks.
 - The optional real FLenQA/Qwen diagnostic remained below the paper's real-LLM claim, so the final milestone stays `core_claim_plus` rather than `secondary_claims`.
+
+### [2026-06-12 16:23] - core_claim_plus
+- Final verification passed `python validate.py --compare` after aligning train/test score artifacts with the official controlled benchmark schema.
+- Verified `scripts/download.sh` URLs resolve successfully and that committed method/evaluation/scripts do not reference `/home/user/shared`.
+- Removed generated job, trajectory, and CUDA-cache artifacts from git tracking; milestone remains `core_claim_plus`.

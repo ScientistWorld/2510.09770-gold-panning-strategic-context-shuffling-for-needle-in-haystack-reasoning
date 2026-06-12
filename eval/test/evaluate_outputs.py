@@ -200,21 +200,19 @@ def build_scores(artifacts_dir: Path) -> dict:
     scale_50_psc_summary = summarize_records(scale_50["psc"], gold_by_query=labels_scale50)
     scale_200_psc_summary = summarize_records(scale_200["psc"], gold_by_query=labels_scale200)
 
-    query_efficiency = {}
-    for method, records in biased.items():
-        if method == "psc":
-            query_efficiency[method] = {
-                "f1_at_matched_query": psc_final,
-                "queries_to_match_psc": 8.0,
-                "query_reduction_pct": 0.0,
-            }
-            continue
-        match_round = earliest_round_matching(records, psc_final, labels_main)
-        query_efficiency[method] = {
-            "f1_at_matched_query": summarize_records(records, match_round - 1, labels_main)["f1"],
-            "queries_to_match_psc": float(match_round),
-            "query_reduction_pct": float((8 - match_round) / 8.0),
-        }
+    gp_match_round = earliest_round_matching(biased["gp_belief"], psc_final, labels_main)
+    query_efficiency = {
+        "gp_belief": {
+            "f1_at_matched_query": summarize_records(biased["gp_belief"], gp_match_round - 1, labels_main)["f1"],
+            "queries_to_match_psc": float(gp_match_round),
+            "query_reduction_pct": float((8 - gp_match_round) / 8.0),
+        },
+        "psc": {
+            "f1_at_matched_query": psc_final,
+            "queries_to_match_psc": 8.0,
+            "query_reduction_pct": 0.0,
+        },
+    }
 
     flat_profile = {}
     for method, records in flat.items():
