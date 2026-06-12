@@ -28,3 +28,8 @@
 - Job `3d09b8ac-056` completed after the one-citation fix. The scaled real FLenQA/Qwen run improved to GP-BELIEF `0.1875` F1 versus PSC `0.1250`, and GP-BELIEF matched PSC after 1 of 8 queries.
 - Did not raise the milestone because absolute real-model F1 remains low compared with the paper's reported FLenQA/PIR results.
 - Patched the real prompt and FLenQA document construction to expose more evidence text and state the one-hop, one-relevant-document retrieval task more explicitly before rerunning.
+
+### [2026-06-12 14:03] - core_claim_plus
+- Job `07b1ba0d-e79` completed, but the real FLenQA/Qwen rerun regressed: GP-BELIEF scored `0.0000` F1 while PSC scored `0.2500`.
+- Diagnosed the regression from `qwen_pir_profile.json`: the longer-doc prompt produced early-position FPR larger than TPR, making the calibrated citation profile anti-diagnostic for GP-BELIEF.
+- Reverted the harmful prompt/document-length change and scaled the real run to `N=20`, 32 instances, and 9-position/4-trial calibration so the 1.5B local model has a nontrivial but more tractable real retrieval setting.

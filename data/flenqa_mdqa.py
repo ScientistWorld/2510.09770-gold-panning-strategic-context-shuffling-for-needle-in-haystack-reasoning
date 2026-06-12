@@ -85,7 +85,7 @@ def make_mdqa_instances(
     return instances
 
 
-def _truncate_doc(text: str, max_chars: int = 800) -> str:
+def _truncate_doc(text: str, max_chars: int = 280) -> str:
     text = " ".join(text.split())
     if len(text) <= max_chars:
         return text

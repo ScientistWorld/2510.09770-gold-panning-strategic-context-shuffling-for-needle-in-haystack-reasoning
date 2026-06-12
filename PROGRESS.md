@@ -23,10 +23,11 @@
 - The real FLenQA/PIR job is pending. It will score `real_flenqa_pir_qwen_scaled` once `checkpoints/real_outputs/real_pir_qwen_gp_belief.jsonl` and `checkpoints/real_outputs/real_pir_qwen_psc.jsonl` exist.
 - Job `53eb1392-819` produced the first real FLenQA/PIR scores: GP-BELIEF `f1_at_8=0.125`, PSC `f1_at_8=0.250`, and no query reduction. This is a failed real-model claim reproduction, not a milestone increase.
 - Job `3d09b8ac-056` produced improved real FLenQA/PIR scores after the one-citation fix: GP-BELIEF `f1_at_8=0.1875`, PSC `f1_at_8=0.1250`, and GP-BELIEF matched PSC's final score after 1 of 8 queries (`87.5%` query reduction). This supports the relative query-efficiency pattern on the scaled real setting, but the absolute F1 remains too low to restore `secondary_claims`.
+- Job `07b1ba0d-e79` tested a longer-document, stronger-prompt real variant. It regressed to GP-BELIEF `f1_at_8=0.0000` versus PSC `0.2500`, so this variant is rejected.
 
 ## Remaining
 
-- Rerun the real FLenQA/PIR experiment after keeping longer FLenQA fact documents and strengthening the single-evidence prompt. The rerun uses 16 instances, `N=50`, `T=8`, 7 calibration grid positions, and 3 calibration trials per position.
+- Rerun the real FLenQA/PIR experiment after reverting the harmful prompt/document-length change and scaling the setting to 32 instances, `N=20`, `T=8`, 9 calibration grid positions, and 4 calibration trials per position.
 - If absolute real F1 improves while preserving GP-BELIEF's PSC/query-efficiency advantage, restore `secondary_claims`; higher milestones would require adding MonoRel, GP-ENTROPY, more instances, and larger models closer to the paper's Gemma/OLMo settings.
 
 ## Issues
@@ -40,6 +41,7 @@
 - On 2026-06-12, `scripts/download.sh` was rerun and confirmed both required offline assets are present.
 - The first real run showed Qwen often returned six document IDs despite the one-needle setting. The next run constrains observations to the first parsed citation and prompts for a single best evidence document, matching the `k=1` evaluation target.
 - The second real run fixed citation spam and showed the expected relative GP-BELIEF advantage, but many selected documents were still semantically wrong. The next run keeps up to 800 characters per FLenQA fact document and uses a more explicit one-hop retrieval prompt so Qwen has enough evidence text to make the citation decision.
+- Job `07b1ba0d-e79` showed that the longer-document prompt made the real calibration profile anti-diagnostic: early-position FPR exceeded TPR, which is not a useful citation detector for the paper's GP-BELIEF setting. I reverted that change and reduced the real document count to keep the same procedure but make the task feasible for Qwen2.5-1.5B-Instruct.
 
 ## Deviations from Paper
 
@@ -60,5 +62,5 @@
      The test: could someone reading your code identify which algorithm from
      the paper you implemented? If not, you replaced the method. -->
 
-- The paper's main empirical tables use 7B-32B real LLMs on FLenQA-derived MonoRel and PIR MDQA instances. The real run uses Qwen2.5-1.5B-Instruct on a scaled PIR subset (`N=50`, `T=8`, 16 instances) because it fits the 10 GPU-hour budget and is already staged locally.
+- The paper's main empirical tables use 7B-32B real LLMs on FLenQA-derived MonoRel and PIR MDQA instances. The real run uses Qwen2.5-1.5B-Instruct on a scaled PIR subset. `N=50`, `T=8`, 16 instances was attempted but unstable with this small local model, so the next run uses `N=20`, `T=8`, 32 instances with more calibration trials while preserving the paper's permutation/citation/Bayesian-update procedure.
 - The controlled-detector experiments reproduce the paper's Section 4.5 setting rather than the main FLenQA table. The algorithm itself is unchanged: the simulator supplies citation observations according to the paper's TPR/FPR observation model, and the method performs the same GOLD PANNING assignment and Bayesian update steps.
