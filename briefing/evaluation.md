@@ -10,4 +10,4 @@ The main baseline is Permutation Self-Consistency, which evaluates independent r
 
 ## Evaluation Protocol
 
-The standard controlled setting uses `N=100` candidate documents, exactly one relevant document, Top-1 prediction, and `T=8` repeated queries. All methods must be compared at the same query budget. The reusable benchmark in this workspace evaluates saved output artifacts from the method or baseline and writes `scoring/scores.json`.
+The standard controlled setting uses `N=100` candidate documents, exactly one relevant document, Top-1 prediction, and `T=8` repeated queries. The scaled real-LLM setting uses FLenQA-derived PIR rows, Qwen2.5-1.5B-Instruct, `N=50`, one relevant document, and `T=8`. All methods must be compared at the same query budget. The reusable benchmark in this workspace evaluates saved output artifacts from the method or baseline and writes `scoring/scores.json`.

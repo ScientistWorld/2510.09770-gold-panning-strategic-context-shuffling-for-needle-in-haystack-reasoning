@@ -13,18 +13,80 @@ from pathlib import Path
 
 import numpy as np
 
+from data.simulation import make_instances
 from data.position_profiles import lost_in_middle_profile, sparse_grid_interpolate
 from eval.metrics import earliest_round_matching, load_jsonl, summarize_records
 
 
-def add_common_metrics(records: list[dict], query_count: int) -> dict[str, float]:
-    summary = summarize_records(records)
+def gold_labels(n_instances: int, n_documents: int, k: int, run_seed: int) -> dict[int, list[int]]:
+    """Reconstruct fixed benchmark labels from the experiment seed.
+
+    Evaluation does not trust labels embedded in submitted artifacts. The
+    controlled benchmark instances are deterministic, so the evaluator can
+    recover the gold labels from the public experiment definition instead.
+    """
+
+    return {
+        inst.query_id: list(inst.relevant_ids)
+        for inst in make_instances(n_instances, n_documents, k, run_seed + 101)
+    }
+
+
+def add_common_metrics(records: list[dict], query_count: int, labels: dict[int, list[int]]) -> dict[str, float]:
+    summary = summarize_records(records, gold_by_query=labels)
     return {"f1_at_8": summary["f1"], "hit_rate_at_8": summary["hit_rate"], "query_count": float(query_count)}
+
+
+def add_real_flenqa_scores(scores: dict, real_dir: Path, flenqa_path: Path, dataset: str, seed: int) -> None:
+    gp_path = real_dir / "real_pir_qwen_gp_belief.jsonl"
+    psc_path = real_dir / "real_pir_qwen_psc.jsonl"
+    if not (gp_path.exists() and psc_path.exists()):
+        return
+
+    from data.flenqa_mdqa import labels_for_instances, load_flenqa_rows, make_mdqa_instances
+
+    gp_records = load_jsonl(gp_path)
+    psc_records = load_jsonl(psc_path)
+    if not gp_records or not psc_records:
+        return
+
+    n_documents = int(gp_records[0]["n_documents"])
+    rounds = int(gp_records[0]["rounds"])
+    n_instances = len(gp_records)
+    rows = load_flenqa_rows(flenqa_path, dataset=dataset)
+    labels = labels_for_instances(
+        make_mdqa_instances(rows, n_instances=n_instances, n_documents=n_documents, seed=seed)
+    )
+
+    gp_summary = summarize_records(gp_records, gold_by_query=labels)
+    psc_summary = summarize_records(psc_records, gold_by_query=labels)
+    gp_match_round = earliest_round_matching(gp_records, psc_summary["f1"], labels)
+
+    scores["experiments"]["real_flenqa_pir_qwen_scaled"] = {
+        "results": {
+            "gp_belief": {
+                "f1_at_8": gp_summary["f1"],
+                "hit_rate_at_8": gp_summary["hit_rate"],
+                "queries_to_match_psc": float(gp_match_round),
+                "query_reduction_pct": float((rounds - gp_match_round) / rounds),
+            },
+            "psc": {
+                "f1_at_8": psc_summary["f1"],
+                "hit_rate_at_8": psc_summary["hit_rate"],
+                "queries_to_match_psc": float(rounds),
+                "query_reduction_pct": 0.0,
+            },
+        }
+    }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifacts-dir", type=Path, default=Path("checkpoints/sim_outputs"))
+    parser.add_argument("--real-artifacts-dir", type=Path, default=Path("checkpoints/real_outputs"))
+    parser.add_argument("--flenqa-path", type=Path, default=Path("data/downloads/flenqa_eval.parquet"))
+    parser.add_argument("--real-dataset", default="PIR")
+    parser.add_argument("--real-seed", type=int, default=101)
     parser.add_argument("--scores", type=Path, default=Path("scoring/scores.json"))
     args = parser.parse_args()
 
@@ -39,30 +101,44 @@ def main() -> None:
     scale_200_gp = load_jsonl(args.artifacts_dir / "scale200_gp_belief.jsonl")
     scale_200_psc = load_jsonl(args.artifacts_dir / "scale200_psc.jsonl")
 
-    psc_final = summarize_records(biased_psc)["f1"]
-    gp_match_round = earliest_round_matching(biased_gp, psc_final)
+    labels_main = gold_labels(len(biased_gp), 100, 1, 11)
+    labels_flat = gold_labels(len(flat_gp), 100, 1, 13)
+    labels_mismatch = gold_labels(len(noisy_gp), 100, 1, 17)
+    labels_scale50 = gold_labels(len(scale_50_gp), 50, 1, 19)
+    labels_scale200 = gold_labels(len(scale_200_gp), 200, 1, 23)
+
+    psc_final = summarize_records(biased_psc, gold_by_query=labels_main)["f1"]
+    gp_match_round = earliest_round_matching(biased_gp, psc_final, labels_main)
     profile = lost_in_middle_profile(100)
     sparse = sparse_grid_interpolate(profile, k_grid=11)
     residual = float(np.mean(np.abs(profile.diagnosticity - sparse.diagnosticity)))
 
-    flat_gp_f1 = summarize_records(flat_gp)["f1"]
-    flat_psc_f1 = summarize_records(flat_psc)["f1"]
-    scale_50_gap = summarize_records(scale_50_gp)["f1"] - summarize_records(scale_50_psc)["f1"]
-    scale_200_gap = summarize_records(scale_200_gp)["f1"] - summarize_records(scale_200_psc)["f1"]
+    flat_gp_summary = summarize_records(flat_gp, gold_by_query=labels_flat)
+    flat_psc_summary = summarize_records(flat_psc, gold_by_query=labels_flat)
+    mismatch_summary = summarize_records(noisy_gp, gold_by_query=labels_mismatch)
+    scale_50_gp_summary = summarize_records(scale_50_gp, gold_by_query=labels_scale50)
+    scale_50_psc_summary = summarize_records(scale_50_psc, gold_by_query=labels_scale50)
+    scale_200_gp_summary = summarize_records(scale_200_gp, gold_by_query=labels_scale200)
+    scale_200_psc_summary = summarize_records(scale_200_psc, gold_by_query=labels_scale200)
+
+    flat_gp_f1 = flat_gp_summary["f1"]
+    flat_psc_f1 = flat_psc_summary["f1"]
+    scale_50_gap = scale_50_gp_summary["f1"] - scale_50_psc_summary["f1"]
+    scale_200_gap = scale_200_gp_summary["f1"] - scale_200_psc_summary["f1"]
 
     scores = {
         "experiments": {
             "main_biased_profile": {
                 "results": {
-                    "gp_belief": add_common_metrics(biased_gp, 8),
-                    "gp_entropy": add_common_metrics(biased_entropy, 8),
-                    "psc": add_common_metrics(biased_psc, 8),
+                    "gp_belief": add_common_metrics(biased_gp, 8, labels_main),
+                    "gp_entropy": add_common_metrics(biased_entropy, 8, labels_main),
+                    "psc": add_common_metrics(biased_psc, 8, labels_main),
                 }
             },
             "query_efficiency": {
                 "results": {
                     "gp_belief": {
-                        "f1_at_matched_query": summarize_records(biased_gp, gp_match_round - 1)["f1"],
+                        "f1_at_matched_query": summarize_records(biased_gp, gp_match_round - 1, labels_main)["f1"],
                         "queries_to_match_psc": float(gp_match_round),
                         "query_reduction_pct": float((8 - gp_match_round) / 8.0),
                     },
@@ -75,8 +151,8 @@ def main() -> None:
             },
             "flat_profile_control": {
                 "results": {
-                    "gp_belief": {"f1_at_8": flat_gp_f1, "hit_rate_at_8": summarize_records(flat_gp)["hit_rate"], "absolute_advantage_over_psc": abs(flat_gp_f1 - flat_psc_f1)},
-                    "psc": {"f1_at_8": flat_psc_f1, "hit_rate_at_8": summarize_records(flat_psc)["hit_rate"], "absolute_advantage_over_psc": 0.0},
+                    "gp_belief": {"f1_at_8": flat_gp_f1, "hit_rate_at_8": flat_gp_summary["hit_rate"], "absolute_advantage_over_psc": abs(flat_gp_f1 - flat_psc_f1)},
+                    "psc": {"f1_at_8": flat_psc_f1, "hit_rate_at_8": flat_psc_summary["hit_rate"], "absolute_advantage_over_psc": 0.0},
                 }
             },
             "sparse_calibration": {
@@ -87,23 +163,24 @@ def main() -> None:
             "calibration_mismatch": {
                 "results": {
                     "gp_belief": {
-                        "f1_at_8": summarize_records(noisy_gp)["f1"],
-                        "hit_rate_at_8": summarize_records(noisy_gp)["hit_rate"],
-                        "advantage_over_psc": summarize_records(noisy_gp)["f1"] - psc_final,
+                        "f1_at_8": mismatch_summary["f1"],
+                        "hit_rate_at_8": mismatch_summary["hit_rate"],
+                        "advantage_over_psc": mismatch_summary["f1"] - psc_final,
                     },
-                    "psc": {"f1_at_8": psc_final, "hit_rate_at_8": summarize_records(biased_psc)["hit_rate"], "advantage_over_psc": 0.0},
+                    "psc": {"f1_at_8": psc_final, "hit_rate_at_8": summarize_records(biased_psc, gold_by_query=labels_main)["hit_rate"], "advantage_over_psc": 0.0},
                 }
             },
             "context_scaling": {
                 "results": {
-                    "gp_belief_n50": {"f1_at_8": summarize_records(scale_50_gp)["f1"], "advantage_over_psc": scale_50_gap},
-                    "psc_n50": {"f1_at_8": summarize_records(scale_50_psc)["f1"], "advantage_over_psc": 0.0},
-                    "gp_belief_n200": {"f1_at_8": summarize_records(scale_200_gp)["f1"], "advantage_over_psc": scale_200_gap},
-                    "psc_n200": {"f1_at_8": summarize_records(scale_200_psc)["f1"], "advantage_over_psc": 0.0},
+                    "gp_belief_n50": {"f1_at_8": scale_50_gp_summary["f1"], "advantage_over_psc": scale_50_gap},
+                    "psc_n50": {"f1_at_8": scale_50_psc_summary["f1"], "advantage_over_psc": 0.0},
+                    "gp_belief_n200": {"f1_at_8": scale_200_gp_summary["f1"], "advantage_over_psc": scale_200_gap},
+                    "psc_n200": {"f1_at_8": scale_200_psc_summary["f1"], "advantage_over_psc": 0.0},
                 }
             },
         }
     }
+    add_real_flenqa_scores(scores, args.real_artifacts_dir, args.flenqa_path, args.real_dataset, args.real_seed)
     args.scores.parent.mkdir(parents=True, exist_ok=True)
     args.scores.write_text(json.dumps(scores, indent=2) + "\n")
 

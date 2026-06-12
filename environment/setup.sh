@@ -17,7 +17,7 @@
 set -e
 
 if command -v uv >/dev/null 2>&1; then
-    uv pip install --system numpy
+    uv pip install --system numpy pyarrow torch transformers accelerate huggingface_hub safetensors
 else
-    python -m pip install numpy
+    python -m pip install numpy pyarrow torch transformers accelerate huggingface_hub safetensors
 fi

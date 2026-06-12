@@ -28,4 +28,5 @@ export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p scoring
 
 ARTIFACTS_DIR="${1:-checkpoints/sim_outputs}"
-python -m eval.evaluate_outputs --artifacts-dir "$ARTIFACTS_DIR" --scores scoring/scores.json
+REAL_ARTIFACTS_DIR="${2:-checkpoints/real_outputs}"
+python -m eval.evaluate_outputs --artifacts-dir "$ARTIFACTS_DIR" --real-artifacts-dir "$REAL_ARTIFACTS_DIR" --scores scoring/scores.json

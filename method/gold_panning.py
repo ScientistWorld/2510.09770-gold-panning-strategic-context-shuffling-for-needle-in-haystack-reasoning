@@ -87,7 +87,6 @@ def run_gold_panning(
                 "n_documents": n_documents,
                 "k": k,
                 "rounds": rounds,
-                "relevant_ids": list(inst.relevant_ids),
                 "round_predictions": round_predictions,
                 "final_prediction": round_predictions[-1],
                 "final_beliefs": round_beliefs[-1],

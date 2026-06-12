@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
-milestone: secondary_claims
-notes: "Completed controlled-detector GOLD PANNING reproduction. The method implements Bayesian belief updates with calibrated position diagnosticity, and completed container job bd9bf784-f44 plus local validation pass support the core query-efficiency claim and secondary controlled claims."
+milestone: method_runs
+notes: "Run the scaled real-LLM FLenQA/PIR reproduction with Qwen2.5-1.5B-Instruct plus the existing controlled simulation, then evaluate artifacts with fixed labels. This should determine whether the core real-LLM query-efficiency claim is supported."

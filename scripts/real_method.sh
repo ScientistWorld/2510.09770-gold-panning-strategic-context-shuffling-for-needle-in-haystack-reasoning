@@ -1,0 +1,35 @@
+#!/bin/bash
+# Run GOLD PANNING with a local instruction model on FLenQA-derived PIR MDQA.
+
+set -e
+
+cd /home/user
+
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
+OUT_DIR="${1:-checkpoints/real_outputs}"
+MODEL_PATH="${MODEL_PATH:-data/downloads/Qwen2.5-1.5B-Instruct}"
+FLENQA_PATH="${FLENQA_PATH:-data/downloads/flenqa_eval.parquet}"
+REAL_N_INSTANCES="${REAL_N_INSTANCES:-8}"
+REAL_N_DOCUMENTS="${REAL_N_DOCUMENTS:-50}"
+REAL_ROUNDS="${REAL_ROUNDS:-8}"
+REAL_GRID_POSITIONS="${REAL_GRID_POSITIONS:-7}"
+REAL_TRIALS_PER_POSITION="${REAL_TRIALS_PER_POSITION:-2}"
+REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-48}"
+REAL_SEED="${REAL_SEED:-101}"
+
+mkdir -p "$OUT_DIR"
+
+python method/llm_gold_panning.py \
+    --model-path "$MODEL_PATH" \
+    --flenqa-path "$FLENQA_PATH" \
+    --dataset PIR \
+    --objective belief \
+    --n-instances "$REAL_N_INSTANCES" \
+    --n-documents "$REAL_N_DOCUMENTS" \
+    --rounds "$REAL_ROUNDS" \
+    --grid-positions "$REAL_GRID_POSITIONS" \
+    --trials-per-position "$REAL_TRIALS_PER_POSITION" \
+    --max-new-tokens "$REAL_MAX_NEW_TOKENS" \
+    --seed "$REAL_SEED" \
+    --profile-output "$OUT_DIR/qwen_pir_profile.json" \
+    --output "$OUT_DIR/real_pir_qwen_gp_belief.jsonl"

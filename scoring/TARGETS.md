@@ -31,3 +31,9 @@ Tests whether retrieval quality remains above the baseline when the position pro
 
 Tests whether the advantage over random placement grows as the document set becomes larger.
 - **Metric**: `advantage_over_psc` (higher is better)
+
+## Primary: real_flenqa_pir_qwen_scaled
+
+Tests the central paper claim on real local LLM citation behavior: position-aware GOLD PANNING should reach or exceed the PSC baseline with fewer repeated queries on FLenQA-derived PIR MDQA instances.
+- **Metric**: `query_reduction_pct` (higher is better)
+- **Constraint**: `f1_at_8` and `hit_rate_at_8` must remain comparable to or better than PSC under the same model, data, document count, and query budget.
