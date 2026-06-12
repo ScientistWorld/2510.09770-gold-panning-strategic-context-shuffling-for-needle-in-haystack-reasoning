@@ -21,12 +21,14 @@
 - Query efficiency: GP-BELIEF matched PSC's final score after 3 of 8 rounds, a `62.5%` query reduction.
 - Constraints and secondary controlled-detector checks: the flat-profile control stayed essentially tied (`0.9586` GP-BELIEF versus `0.9544` PSC), sparse K=11 calibration residual MAE was `0.0099`, calibration mismatch retained a `0.1222` F1 advantage over PSC, and the context-scaling advantage increased from `0.2694` at `N=50` to `0.3862` at `N=200`.
 - The real FLenQA/PIR job is pending. It will score `real_flenqa_pir_qwen_scaled` once `checkpoints/real_outputs/real_pir_qwen_gp_belief.jsonl` and `checkpoints/real_outputs/real_pir_qwen_psc.jsonl` exist.
+- Job `53eb1392-819` produced the first real FLenQA/PIR scores: GP-BELIEF `f1_at_8=0.125`, PSC `f1_at_8=0.250`, and no query reduction. This is a failed real-model claim reproduction, not a milestone increase.
 
 ## Remaining
 
 - Run the submitted real FLenQA/PIR Qwen job and inspect whether GP-BELIEF beats or matches PSC with fewer queries.
 - If the scaled real run supports the query-efficiency claim, update `MILESTONES.md` to `secondary_claims`.
 - If the scaled real run supports the query-efficiency claim, restore `secondary_claims`; higher milestones would require adding MonoRel, GP-ENTROPY, more instances, and larger models closer to the paper's Gemma/OLMo settings.
+- Rerun the real FLenQA/PIR experiment after the one-citation prompt/parser fix. The rerun uses 16 instances, `N=50`, `T=8`, 7 calibration grid positions, and 3 calibration trials per position.
 
 ## Issues
 
@@ -37,6 +39,7 @@
 - Job `bd9bf784-f44` completed successfully and produced controlled-detector scores. No unresolved runtime or packaging issues remain for that part of the gym.
 - The real path uses Qwen2.5-1.5B-Instruct from `data/downloads/Qwen2.5-1.5B-Instruct` and the verified FLenQA parquet from `data/downloads/flenqa_eval.parquet`; compute nodes have no internet, so `scripts/download.sh` must be run before real jobs on a fresh clone.
 - On 2026-06-12, `scripts/download.sh` was rerun and confirmed both required offline assets are present.
+- The first real run showed Qwen often returned six document IDs despite the one-needle setting. The next run constrains observations to the first parsed citation and prompts for a single best evidence document, matching the `k=1` evaluation target.
 
 ## Deviations from Paper
 

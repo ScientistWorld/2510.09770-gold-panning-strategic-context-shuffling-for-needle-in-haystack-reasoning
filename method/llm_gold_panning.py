@@ -122,11 +122,12 @@ def main() -> None:
     parser.add_argument("--grid-positions", type=int, default=7)
     parser.add_argument("--trials-per-position", type=int, default=3)
     parser.add_argument("--max-new-tokens", type=int, default=48)
+    parser.add_argument("--max-citations", type=int, default=1)
     parser.add_argument("--seed", type=int, default=101)
     args = parser.parse_args()
 
     rows = load_flenqa_rows(args.flenqa_path, dataset=args.dataset)
-    llm = LocalLLM(args.model_path, args.max_new_tokens)
+    llm = LocalLLM(args.model_path, args.max_new_tokens, max_citations=args.max_citations)
     profile = estimate_profile(
         llm=llm,
         rows=rows,

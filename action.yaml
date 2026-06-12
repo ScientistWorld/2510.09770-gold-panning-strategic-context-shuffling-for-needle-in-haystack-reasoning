@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Audit restored core_claim_plus for the controlled-detector reproduction. Submit the scaled real FLenQA/PIR Qwen run plus evaluation to determine whether secondary_claims can be restored."
+notes: "Rerun the scaled real FLenQA/PIR Qwen experiment after constraining the k=1 observation to one cited document. Previous real run completed but GP-BELIEF underperformed PSC due to citation spam."

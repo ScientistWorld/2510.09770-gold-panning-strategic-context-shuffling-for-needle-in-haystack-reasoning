@@ -12,7 +12,8 @@ FLENQA_PATH="${FLENQA_PATH:-data/downloads/flenqa_eval.parquet}"
 REAL_N_INSTANCES="${REAL_N_INSTANCES:-8}"
 REAL_N_DOCUMENTS="${REAL_N_DOCUMENTS:-50}"
 REAL_ROUNDS="${REAL_ROUNDS:-8}"
-REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-48}"
+REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-24}"
+REAL_MAX_CITATIONS="${REAL_MAX_CITATIONS:-1}"
 REAL_SEED="${REAL_SEED:-101}"
 
 mkdir -p "$OUT_DIR"
@@ -25,5 +26,6 @@ python baseline/llm_psc.py \
     --n-documents "$REAL_N_DOCUMENTS" \
     --rounds "$REAL_ROUNDS" \
     --max-new-tokens "$REAL_MAX_NEW_TOKENS" \
+    --max-citations "$REAL_MAX_CITATIONS" \
     --seed "$REAL_SEED" \
     --output "$OUT_DIR/real_pir_qwen_psc.jsonl"

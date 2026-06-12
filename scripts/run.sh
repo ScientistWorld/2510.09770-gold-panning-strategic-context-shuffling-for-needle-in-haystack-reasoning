@@ -16,12 +16,13 @@ cd /home/user
 export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 export N_INSTANCES="${N_INSTANCES:-3000}"
 export ROUNDS="${ROUNDS:-8}"
-export REAL_N_INSTANCES="${REAL_N_INSTANCES:-8}"
+export REAL_N_INSTANCES="${REAL_N_INSTANCES:-16}"
 export REAL_N_DOCUMENTS="${REAL_N_DOCUMENTS:-50}"
 export REAL_ROUNDS="${REAL_ROUNDS:-8}"
 export REAL_GRID_POSITIONS="${REAL_GRID_POSITIONS:-7}"
-export REAL_TRIALS_PER_POSITION="${REAL_TRIALS_PER_POSITION:-2}"
-export REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-48}"
+export REAL_TRIALS_PER_POSITION="${REAL_TRIALS_PER_POSITION:-3}"
+export REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-24}"
+export REAL_MAX_CITATIONS="${REAL_MAX_CITATIONS:-1}"
 
 bash scripts/reproduce.sh checkpoints/sim_outputs
 bash scripts/real_reproduce.sh checkpoints/real_outputs checkpoints/sim_outputs

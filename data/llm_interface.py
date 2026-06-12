@@ -13,8 +13,9 @@ def build_prompt(question: str, documents: tuple[str, ...]) -> str:
     docs = "\n".join(f"[DOC_{idx:03d}] {doc}" for idx, doc in enumerate(documents))
     return (
         "You are given a question and numbered evidence documents. "
-        "Identify the document IDs that contain evidence needed to answer the question. "
-        "Return JSON only in this exact schema: {\"cited_ids\": [\"DOC_000\"]}.\n\n"
+        "Exactly one document contains the evidence needed to answer the question. "
+        "Return the single best evidence document ID as JSON only in this exact schema: "
+        "{\"cited_ids\": [\"DOC_000\"]}.\n\n"
         f"Question: {question}\n\nDocuments:\n{docs}\n\nJSON:"
     )
 
@@ -30,7 +31,7 @@ def parse_citations(text: str, n_documents: int) -> list[int]:
 
 
 class LocalLLM:
-    def __init__(self, model_path: Path, max_new_tokens: int) -> None:
+    def __init__(self, model_path: Path, max_new_tokens: int, max_citations: int = 1) -> None:
         self.tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
         dtype = torch.float16 if torch.cuda.is_available() else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=dtype, local_files_only=True)
@@ -38,6 +39,7 @@ class LocalLLM:
         self.model.to(self.device)
         self.model.eval()
         self.max_new_tokens = max_new_tokens
+        self.max_citations = max_citations
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
 
@@ -58,4 +60,4 @@ class LocalLLM:
         )
         generated = output_ids[0, inputs["input_ids"].shape[1] :]
         decoded = self.tokenizer.decode(generated, skip_special_tokens=True)
-        return parse_citations(decoded, len(documents)), decoded
+        return parse_citations(decoded, len(documents))[: self.max_citations], decoded

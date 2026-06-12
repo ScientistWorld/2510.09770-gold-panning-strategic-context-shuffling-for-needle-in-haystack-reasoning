@@ -18,3 +18,8 @@
 - Audited `method/`, `eval/`, scripts, and scoring files. The controlled-detector code implements the paper's actual GOLD PANNING computation: diagnostic position assignment, repeated citation observations, and Bayesian belief updates.
 - Confirmed evaluation is method-independent, reconstructs fixed labels from `data/`, and `python validate.py --compare` passes for existing controlled artifacts.
 - The controlled reproduction supports the core query-efficiency claim plus additional controlled settings, but `secondary_claims` remains pending because real FLenQA/Qwen artifacts are not present yet.
+
+### [2026-06-12 13:48] - core_claim_plus
+- Job `53eb1392-819` completed and produced real FLenQA/Qwen artifacts, but the real run did not support the claim: GP-BELIEF scored `0.125` F1 versus PSC `0.250`.
+- Diagnosed excessive multi-document citation outputs in the one-needle real task; these inflated false-positive observations and destabilized the Bayes updates.
+- Patched the real LLM interface to request and consume exactly one cited document per query while preserving the GOLD PANNING assignment and belief-update algorithm.

@@ -23,12 +23,13 @@ def main() -> None:
     parser.add_argument("--n-documents", type=int, default=50)
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--max-new-tokens", type=int, default=48)
+    parser.add_argument("--max-citations", type=int, default=1)
     parser.add_argument("--seed", type=int, default=101)
     args = parser.parse_args()
 
     rows = load_flenqa_rows(args.flenqa_path, dataset=args.dataset)
     instances = make_mdqa_instances(rows, n_instances=args.n_instances, n_documents=args.n_documents, seed=args.seed)
-    llm = LocalLLM(args.model_path, args.max_new_tokens)
+    llm = LocalLLM(args.model_path, args.max_new_tokens, max_citations=args.max_citations)
     rng = np.random.default_rng(args.seed + 77)
     records: list[dict] = []
     for inst in instances:

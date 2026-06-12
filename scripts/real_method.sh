@@ -14,7 +14,8 @@ REAL_N_DOCUMENTS="${REAL_N_DOCUMENTS:-50}"
 REAL_ROUNDS="${REAL_ROUNDS:-8}"
 REAL_GRID_POSITIONS="${REAL_GRID_POSITIONS:-7}"
 REAL_TRIALS_PER_POSITION="${REAL_TRIALS_PER_POSITION:-2}"
-REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-48}"
+REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-24}"
+REAL_MAX_CITATIONS="${REAL_MAX_CITATIONS:-1}"
 REAL_SEED="${REAL_SEED:-101}"
 
 mkdir -p "$OUT_DIR"
@@ -30,6 +31,7 @@ python method/llm_gold_panning.py \
     --grid-positions "$REAL_GRID_POSITIONS" \
     --trials-per-position "$REAL_TRIALS_PER_POSITION" \
     --max-new-tokens "$REAL_MAX_NEW_TOKENS" \
+    --max-citations "$REAL_MAX_CITATIONS" \
     --seed "$REAL_SEED" \
     --profile-output "$OUT_DIR/qwen_pir_profile.json" \
     --output "$OUT_DIR/real_pir_qwen_gp_belief.jsonl"
