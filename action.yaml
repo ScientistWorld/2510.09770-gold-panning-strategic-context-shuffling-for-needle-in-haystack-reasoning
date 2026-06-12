@@ -31,4 +31,4 @@ action: submit
 gpus: 0
 test: false
 milestone: none
-notes: "Run the full controlled GOLD PANNING simulation reproduction, generate scoring/scores.json, and validate against reference.json."
+notes: "Rerun after fixing workspace imports with PYTHONPATH; generate scoring/scores.json and validate the full controlled GOLD PANNING simulation."
