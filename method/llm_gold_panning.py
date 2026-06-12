@@ -22,6 +22,7 @@ def estimate_profile(
     n_documents: int,
     grid_positions: int,
     trials_per_position: int,
+    calibration_alpha: float,
     seed: int,
 ) -> PositionProfile:
     grid = np.unique(np.round(np.linspace(0, n_documents - 1, grid_positions)).astype(int))
@@ -49,8 +50,11 @@ def estimate_profile(
                 fpr_obs[idx] += float(cited[idx])
                 fpr_den[idx] += 1.0
 
-    raw_tpr = np.divide(tpr_obs, np.maximum(tpr_den, 1.0))
-    raw_fpr = np.divide(fpr_obs, np.maximum(fpr_den, 1.0))
+    # Real-model calibration is deliberately small in this reproduction.
+    # A symmetric Beta prior prevents 0/1 grid estimates from making the
+    # paper's Bayes update saturate after one noisy citation observation.
+    raw_tpr = (tpr_obs + calibration_alpha) / np.maximum(tpr_den + 2.0 * calibration_alpha, 1.0)
+    raw_fpr = (fpr_obs + calibration_alpha) / np.maximum(fpr_den + 2.0 * calibration_alpha, 1.0)
     observed = PositionProfile(raw_tpr, raw_fpr).clipped(eps=1e-3)
     return sparse_grid_interpolate(observed, k_grid=len(grid)).clipped(eps=1e-3)
 
@@ -121,6 +125,7 @@ def main() -> None:
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--grid-positions", type=int, default=7)
     parser.add_argument("--trials-per-position", type=int, default=3)
+    parser.add_argument("--calibration-alpha", type=float, default=1.0)
     parser.add_argument("--max-new-tokens", type=int, default=48)
     parser.add_argument("--max-citations", type=int, default=1)
     parser.add_argument("--seed", type=int, default=101)
@@ -134,6 +139,7 @@ def main() -> None:
         n_documents=args.n_documents,
         grid_positions=args.grid_positions,
         trials_per_position=args.trials_per_position,
+        calibration_alpha=args.calibration_alpha,
         seed=args.seed + 1000,
     )
     args.profile_output.parent.mkdir(parents=True, exist_ok=True)

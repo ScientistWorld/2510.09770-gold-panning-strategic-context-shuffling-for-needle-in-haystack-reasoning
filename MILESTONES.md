@@ -33,3 +33,8 @@
 - Job `07b1ba0d-e79` completed, but the real FLenQA/Qwen rerun regressed: GP-BELIEF scored `0.0000` F1 while PSC scored `0.2500`.
 - Diagnosed the regression from `qwen_pir_profile.json`: the longer-doc prompt produced early-position FPR larger than TPR, making the calibrated citation profile anti-diagnostic for GP-BELIEF.
 - Reverted the harmful prompt/document-length change and scaled the real run to `N=20`, 32 instances, and 9-position/4-trial calibration so the 1.5B local model has a nontrivial but more tractable real retrieval setting.
+
+### [2026-06-12 14:10] - core_claim_plus
+- Job `91108136-ae6` completed successfully on the `N=20` real setting, but GP-BELIEF still underperformed PSC: `0.4375` F1 versus `0.6250`, with no query reduction.
+- Diagnosed overconfident finite-sample calibration: the 4-trial sparse profile produced near-0/near-1 probabilities and GP-BELIEF beliefs saturated after repeated noisy citations.
+- Added symmetric Beta smoothing to the real calibration estimator while preserving the paper's assignment and Bayesian update algorithm.

@@ -24,10 +24,11 @@
 - Job `53eb1392-819` produced the first real FLenQA/PIR scores: GP-BELIEF `f1_at_8=0.125`, PSC `f1_at_8=0.250`, and no query reduction. This is a failed real-model claim reproduction, not a milestone increase.
 - Job `3d09b8ac-056` produced improved real FLenQA/PIR scores after the one-citation fix: GP-BELIEF `f1_at_8=0.1875`, PSC `f1_at_8=0.1250`, and GP-BELIEF matched PSC's final score after 1 of 8 queries (`87.5%` query reduction). This supports the relative query-efficiency pattern on the scaled real setting, but the absolute F1 remains too low to restore `secondary_claims`.
 - Job `07b1ba0d-e79` tested a longer-document, stronger-prompt real variant. It regressed to GP-BELIEF `f1_at_8=0.0000` versus PSC `0.2500`, so this variant is rejected.
+- Job `91108136-ae6` tested the reverted-prompt `N=20` real setting. Absolute F1 improved substantially, but GP-BELIEF still underperformed PSC: `0.4375` versus `0.6250`, with no query reduction. This is not a secondary-claim reproduction.
 
 ## Remaining
 
-- Rerun the real FLenQA/PIR experiment after reverting the harmful prompt/document-length change and scaling the setting to 32 instances, `N=20`, `T=8`, 9 calibration grid positions, and 4 calibration trials per position.
+- Rerun the real FLenQA/PIR experiment with the same 32-instance, `N=20`, `T=8` setting but with finite-sample Beta smoothing on the sparse real calibration profile.
 - If absolute real F1 improves while preserving GP-BELIEF's PSC/query-efficiency advantage, restore `secondary_claims`; higher milestones would require adding MonoRel, GP-ENTROPY, more instances, and larger models closer to the paper's Gemma/OLMo settings.
 
 ## Issues
@@ -42,6 +43,7 @@
 - The first real run showed Qwen often returned six document IDs despite the one-needle setting. The next run constrains observations to the first parsed citation and prompts for a single best evidence document, matching the `k=1` evaluation target.
 - The second real run fixed citation spam and showed the expected relative GP-BELIEF advantage, but many selected documents were still semantically wrong. The next run keeps up to 800 characters per FLenQA fact document and uses a more explicit one-hop retrieval prompt so Qwen has enough evidence text to make the citation decision.
 - Job `07b1ba0d-e79` showed that the longer-document prompt made the real calibration profile anti-diagnostic: early-position FPR exceeded TPR, which is not a useful citation detector for the paper's GP-BELIEF setting. I reverted that change and reduced the real document count to keep the same procedure but make the task feasible for Qwen2.5-1.5B-Instruct.
+- Job `91108136-ae6` showed that small real calibration counts can make the estimated profile too sharp. The GP-BELIEF artifacts contained saturated beliefs near 0 or 1 after a few rounds, so the next run uses a symmetric Beta prior in the real calibration estimator to approximate the better-calibrated rates the paper obtains from larger calibration sets.
 
 ## Deviations from Paper
 

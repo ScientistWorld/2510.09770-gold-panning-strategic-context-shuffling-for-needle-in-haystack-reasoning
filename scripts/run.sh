@@ -21,11 +21,12 @@ export REAL_N_DOCUMENTS="${REAL_N_DOCUMENTS:-20}"
 export REAL_ROUNDS="${REAL_ROUNDS:-8}"
 export REAL_GRID_POSITIONS="${REAL_GRID_POSITIONS:-9}"
 export REAL_TRIALS_PER_POSITION="${REAL_TRIALS_PER_POSITION:-4}"
+export REAL_CALIBRATION_ALPHA="${REAL_CALIBRATION_ALPHA:-1.0}"
 export REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-24}"
 export REAL_MAX_CITATIONS="${REAL_MAX_CITATIONS:-1}"
 
 echo "Controlled run: N_INSTANCES=${N_INSTANCES}, ROUNDS=${ROUNDS}"
-echo "Real FLenQA/Qwen run: instances=${REAL_N_INSTANCES}, documents=${REAL_N_DOCUMENTS}, rounds=${REAL_ROUNDS}, grid=${REAL_GRID_POSITIONS}, trials=${REAL_TRIALS_PER_POSITION}"
+echo "Real FLenQA/Qwen run: instances=${REAL_N_INSTANCES}, documents=${REAL_N_DOCUMENTS}, rounds=${REAL_ROUNDS}, grid=${REAL_GRID_POSITIONS}, trials=${REAL_TRIALS_PER_POSITION}, alpha=${REAL_CALIBRATION_ALPHA}"
 
 bash scripts/reproduce.sh checkpoints/sim_outputs
 bash scripts/real_reproduce.sh checkpoints/real_outputs checkpoints/sim_outputs
