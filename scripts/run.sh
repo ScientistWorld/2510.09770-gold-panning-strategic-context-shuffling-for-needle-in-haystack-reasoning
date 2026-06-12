@@ -13,8 +13,8 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export N_INSTANCES="${N_INSTANCES:-5000}"
+export ROUNDS="${ROUNDS:-8}"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/reproduce.sh checkpoints/sim_outputs
+python validate.py --compare

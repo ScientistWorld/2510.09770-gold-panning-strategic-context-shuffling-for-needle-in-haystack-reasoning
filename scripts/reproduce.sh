@@ -18,7 +18,8 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+ARTIFACTS_DIR="${1:-checkpoints/sim_outputs}"
+
+bash scripts/baseline.sh "$ARTIFACTS_DIR"
+bash scripts/method.sh "$ARTIFACTS_DIR"
+bash scripts/evaluate.sh "$ARTIFACTS_DIR"

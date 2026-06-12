@@ -15,7 +15,9 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-12 13:10] - none
+- Read the paper and extracted the core GOLD PANNING algorithm and evaluation claims.
+- Implemented method, baseline, data/profile utilities, evaluator, scripts, and scoring reference for a managed job run.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped. A CPU job is being prepared to test the method end-to-end.

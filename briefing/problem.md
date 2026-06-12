@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Long-context question answering and retrieval systems often receive many candidate documents but only a small subset contains the information needed to answer the query. The problem is to identify the relevant document or documents reliably when the model used to inspect the context may be sensitive to where evidence appears in the input.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Reliable evidence retrieval is a bottleneck for long-context QA, RAG, legal/scientific review, and agentic search. A good solution should reduce repeated model calls while preserving retrieval quality.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should recover the relevant document among many distractors with high Top-k F1, use fewer repeated queries than random permutation ensembling, remain fair under the same query budget, and lose its advantage when the evaluation removes position-dependent signal.

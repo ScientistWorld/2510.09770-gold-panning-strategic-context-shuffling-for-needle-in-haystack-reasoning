@@ -1,50 +1,33 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: main_biased_profile
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+Tests retrieval quality in the standard controlled needle setting with many distractors and a position-sensitive black-box detector.
+- **Metric**: `f1_at_8` (higher is better)
+- **Constraint**: `query_count` must remain fixed across methods.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Primary: query_efficiency
 
-Three kinds of targets:
+Tests whether the system reaches the baseline's final retrieval quality with fewer repeated queries.
+- **Metric**: `query_reduction_pct` (higher is better)
+- **Constraint**: `f1_at_matched_query` must be comparable to the baseline target.
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+## Constraint: flat_profile_control
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
+Tests whether any claimed advantage disappears when the detector has no position-dependent reliability pattern.
+- **Metric**: `absolute_advantage_over_psc` (lower is better)
 
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
+## Constraint: sparse_calibration
 
-Example for a steganography paper:
+Tests whether a sparse fixed-grid estimate accurately approximates the full diagnosticity profile.
+- **Metric**: `calibration_residual_mae` (lower is better)
 
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
+## Primary: calibration_mismatch
 
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
+Tests whether retrieval quality remains above the baseline when the position profile estimate is noisy.
+- **Metric**: `advantage_over_psc` (higher is better)
 
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
+## Primary: context_scaling
 
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+Tests whether the advantage over random placement grows as the document set becomes larger.
+- **Metric**: `advantage_over_psc` (higher is better)

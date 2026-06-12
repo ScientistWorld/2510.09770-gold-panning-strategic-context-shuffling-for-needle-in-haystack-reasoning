@@ -1,0 +1,88 @@
+{
+  "experiments": {
+    "main_biased_profile": {
+      "description": "Main retrieval result: N=100, k=1, T=8. Paper reports GP-BELIEF above PSC and GP-ENTROPY on position-biased models/tasks.",
+      "weight": 0.35,
+      "primary_metric": "f1_at_8",
+      "metrics": {
+        "f1_at_8": {"higher_is_better": true, "coefficient": 1.0},
+        "hit_rate_at_8": {"higher_is_better": true, "coefficient": 0.5},
+        "query_count": {"higher_is_better": false, "coefficient": -0.2}
+      },
+      "results": {
+        "gp_belief": {"type": "proposed", "f1_at_8": 0.93, "hit_rate_at_8": 0.93, "query_count": 8},
+        "gp_entropy": {"type": "proposed", "f1_at_8": 0.92, "hit_rate_at_8": 0.92, "query_count": 8},
+        "psc": {"type": "baseline", "f1_at_8": 0.82, "hit_rate_at_8": 0.82, "query_count": 8}
+      }
+    },
+    "query_efficiency": {
+      "description": "Query efficiency claim: GP-BELIEF matches PSC final performance with 30-65% fewer queries.",
+      "weight": 0.2,
+      "primary_metric": "query_reduction_pct",
+      "metrics": {
+        "f1_at_matched_query": {"higher_is_better": true, "coefficient": 0.8},
+        "queries_to_match_psc": {"higher_is_better": false, "coefficient": -1.0},
+        "query_reduction_pct": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "gp_belief": {"type": "proposed", "f1_at_matched_query": 0.88, "queries_to_match_psc": 4, "query_reduction_pct": 0.5},
+        "psc": {"type": "baseline", "f1_at_matched_query": 0.82, "queries_to_match_psc": 8, "query_reduction_pct": 0.0}
+      }
+    },
+    "flat_profile_control": {
+      "description": "No-bias control: strategic reordering should not help when all positions have the same detector quality.",
+      "weight": 0.15,
+      "primary_metric": "absolute_advantage_over_psc",
+      "metrics": {
+        "f1_at_8": {"higher_is_better": true, "coefficient": 0.5},
+        "hit_rate_at_8": {"higher_is_better": true, "coefficient": 0.3},
+        "absolute_advantage_over_psc": {"higher_is_better": false, "coefficient": -1.0}
+      },
+      "results": {
+        "gp_belief": {"type": "proposed", "f1_at_8": 0.99, "hit_rate_at_8": 0.99, "absolute_advantage_over_psc": 0.0},
+        "psc": {"type": "baseline", "f1_at_8": 0.99, "hit_rate_at_8": 0.99, "absolute_advantage_over_psc": 0.0}
+      }
+    },
+    "sparse_calibration": {
+      "description": "Sparse K=11 calibration should approximate the full position diagnosticity profile with small mean absolute residual.",
+      "weight": 0.1,
+      "primary_metric": "calibration_residual_mae",
+      "metrics": {
+        "calibration_residual_mae": {"higher_is_better": false, "coefficient": -1.0},
+        "grid_positions": {"higher_is_better": false, "coefficient": -0.1}
+      },
+      "results": {
+        "sparse_grid_k11": {"type": "proposed", "calibration_residual_mae": 0.027, "grid_positions": 11}
+      }
+    },
+    "calibration_mismatch": {
+      "description": "Robustness claim: GP-BELIEF should retain an advantage over PSC under noisy/mismatched calibration.",
+      "weight": 0.1,
+      "primary_metric": "advantage_over_psc",
+      "metrics": {
+        "f1_at_8": {"higher_is_better": true, "coefficient": 0.7},
+        "hit_rate_at_8": {"higher_is_better": true, "coefficient": 0.3},
+        "advantage_over_psc": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "gp_belief": {"type": "proposed", "f1_at_8": 0.93, "hit_rate_at_8": 0.93, "advantage_over_psc": 0.15},
+        "psc": {"type": "baseline", "f1_at_8": 0.82, "hit_rate_at_8": 0.82, "advantage_over_psc": 0.0}
+      }
+    },
+    "context_scaling": {
+      "description": "Simulation scaling claim: GP-BELIEF's advantage should grow as the number of documents increases.",
+      "weight": 0.1,
+      "primary_metric": "advantage_over_psc",
+      "metrics": {
+        "f1_at_8": {"higher_is_better": true, "coefficient": 0.8},
+        "advantage_over_psc": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "gp_belief_n50": {"type": "proposed", "f1_at_8": 0.80, "advantage_over_psc": 0.20},
+        "psc_n50": {"type": "baseline", "f1_at_8": 0.60, "advantage_over_psc": 0.0},
+        "gp_belief_n200": {"type": "proposed", "f1_at_8": 0.80, "advantage_over_psc": 0.35},
+        "psc_n200": {"type": "baseline", "f1_at_8": 0.45, "advantage_over_psc": 0.0}
+      }
+    }
+  }
+}

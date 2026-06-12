@@ -17,4 +17,13 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+OUT_DIR="${1:-checkpoints/sim_outputs}"
+N_INSTANCES="${N_INSTANCES:-5000}"
+ROUNDS="${ROUNDS:-8}"
+
+mkdir -p "$OUT_DIR"
+
+python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile biased --seed 11 --output "$OUT_DIR/main_biased_psc.jsonl"
+python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile flat --seed 13 --output "$OUT_DIR/flat_psc.jsonl"
+python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 50 --rounds "$ROUNDS" --true-profile biased --seed 19 --output "$OUT_DIR/scale50_psc.jsonl"
+python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 200 --rounds "$ROUNDS" --true-profile biased --seed 23 --output "$OUT_DIR/scale200_psc.jsonl"

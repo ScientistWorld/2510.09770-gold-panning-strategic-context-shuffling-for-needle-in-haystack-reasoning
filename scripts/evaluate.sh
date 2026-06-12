@@ -26,5 +26,5 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+ARTIFACTS_DIR="${1:-checkpoints/sim_outputs}"
+python -m eval.evaluate_outputs --artifacts-dir "$ARTIFACTS_DIR" --scores scoring/scores.json
