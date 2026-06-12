@@ -1,4 +1,6 @@
 # The system reads this file after the turn ends.
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: core_claim_plus
-notes: "Validation passes after correcting the sparse-calibration paper reference. Controlled GOLD PANNING gym remains ready at core_claim_plus."
+notes: "CPU validation of refreshed run.sh: regenerate controlled artifacts, refresh scores.json, write train/test scores, and run validate.py --compare."

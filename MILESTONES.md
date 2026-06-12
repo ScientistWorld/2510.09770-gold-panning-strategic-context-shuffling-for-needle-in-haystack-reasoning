@@ -58,3 +58,8 @@
 - Re-read the paper's sparse-calibration Table 1 after validation flagged the reference value.
 - Corrected the sparse K=11 reference residual to a paper-reported low-residual setting (`0.013`, Gemma-3-27B-IT on PIR), consistent with the controlled reproduction's residual scale.
 - `python validate.py --compare` passes; milestone remains `core_claim_plus`.
+
+### [2026-06-12 16:29] - core_claim_plus
+- Audited the default submission entrypoint and found it only rescored existing ignored artifacts.
+- Updated `scripts/run.sh` to regenerate controlled artifacts through `scripts/reproduce.sh`, refresh official `scoring/scores.json`, write train/test score slices, and run `python validate.py --compare`.
+- Submitting a CPU validation job for the refreshed entrypoint; milestone remains `core_claim_plus` pending job completion.
