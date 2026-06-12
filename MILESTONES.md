@@ -38,3 +38,8 @@
 - Job `91108136-ae6` completed successfully on the `N=20` real setting, but GP-BELIEF still underperformed PSC: `0.4375` F1 versus `0.6250`, with no query reduction.
 - Diagnosed overconfident finite-sample calibration: the 4-trial sparse profile produced near-0/near-1 probabilities and GP-BELIEF beliefs saturated after repeated noisy citations.
 - Added symmetric Beta smoothing to the real calibration estimator while preserving the paper's assignment and Bayesian update algorithm.
+
+### [2026-06-12 14:20] - core_claim_plus
+- Job `b6fe14a7-165` completed successfully with Beta-smoothed real calibration, but the scaled real FLenQA/Qwen result still did not support the secondary real-LLM claim: GP-BELIEF scored `0.28125` F1 versus PSC `0.62500`.
+- The controlled-detector reproduction remains valid and supports the core claim plus additional controlled constraints and scaling checks.
+- Final milestone remains `core_claim_plus`; restoring `secondary_claims` would require a stronger local model or a larger paper-scale real run that recovers the GP-BELIEF/PSC advantage on actual LLM citations.
