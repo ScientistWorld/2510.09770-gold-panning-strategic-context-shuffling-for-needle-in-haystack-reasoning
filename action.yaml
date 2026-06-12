@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Rerun after reverting the anti-diagnostic long-document real prompt and scaling the FLenQA/Qwen setting to N=20, 32 instances, and stronger sparse calibration. Goal is to recover real GP-BELIEF advantage with nontrivial absolute F1."
+notes: "Rerun the N=20 real FLenQA/Qwen setting after adding Beta smoothing to sparse calibration estimates. Goal is to prevent overconfident GP-BELIEF updates and recover the real GP-vs-PSC/query-efficiency claim."
