@@ -12,3 +12,9 @@ SIM_ARTIFACTS_DIR="${2:-checkpoints/sim_outputs}"
 bash scripts/real_baseline.sh "$REAL_ARTIFACTS_DIR"
 bash scripts/real_method.sh "$REAL_ARTIFACTS_DIR"
 bash scripts/evaluate.sh "$SIM_ARTIFACTS_DIR" "$REAL_ARTIFACTS_DIR"
+
+python -m eval.evaluate_outputs \
+    --artifacts-dir "$SIM_ARTIFACTS_DIR" \
+    --real-artifacts-dir "$REAL_ARTIFACTS_DIR" \
+    --include-real \
+    --scores scoring/real_qwen_diagnostic_scores.json

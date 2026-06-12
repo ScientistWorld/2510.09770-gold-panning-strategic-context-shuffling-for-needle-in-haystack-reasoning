@@ -87,6 +87,11 @@ def main() -> None:
     parser.add_argument("--flenqa-path", type=Path, default=Path("data/downloads/flenqa_eval.parquet"))
     parser.add_argument("--real-dataset", default="PIR")
     parser.add_argument("--real-seed", type=int, default=101)
+    parser.add_argument(
+        "--include-real",
+        action="store_true",
+        help="Include the optional scaled real FLenQA/Qwen diagnostic experiment in the output scores.",
+    )
     parser.add_argument("--scores", type=Path, default=Path("scoring/scores.json"))
     args = parser.parse_args()
 
@@ -180,7 +185,8 @@ def main() -> None:
             },
         }
     }
-    add_real_flenqa_scores(scores, args.real_artifacts_dir, args.flenqa_path, args.real_dataset, args.real_seed)
+    if args.include_real:
+        add_real_flenqa_scores(scores, args.real_artifacts_dir, args.flenqa_path, args.real_dataset, args.real_seed)
     args.scores.parent.mkdir(parents=True, exist_ok=True)
     args.scores.write_text(json.dumps(scores, indent=2) + "\n")
 

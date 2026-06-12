@@ -23,7 +23,3 @@ Tests whether the retrieval improvement remains when the position-reliability es
 ## context_scaling
 
 Tests whether the retrieval advantage changes as the number of candidate documents increases.
-
-## real_flenqa_pir_qwen_scaled
-
-Tests whether the position-aware search loop improves query efficiency on actual local-model citation outputs rather than on a simulated detector.

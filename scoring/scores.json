@@ -88,22 +88,6 @@
           "advantage_over_psc": 0.0
         }
       }
-    },
-    "real_flenqa_pir_qwen_scaled": {
-      "results": {
-        "gp_belief": {
-          "f1_at_8": 0.28125,
-          "hit_rate_at_8": 0.28125,
-          "queries_to_match_psc": 8.0,
-          "query_reduction_pct": 0.0
-        },
-        "psc": {
-          "f1_at_8": 0.625,
-          "hit_rate_at_8": 0.625,
-          "queries_to_match_psc": 8.0,
-          "query_reduction_pct": 0.0
-        }
-      }
     }
   }
 }

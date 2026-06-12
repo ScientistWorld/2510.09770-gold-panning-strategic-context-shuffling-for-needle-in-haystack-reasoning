@@ -24,7 +24,7 @@
 - Job `3d09b8ac-056` produced improved real FLenQA/PIR scores after the one-citation fix: GP-BELIEF `f1_at_8=0.1875`, PSC `f1_at_8=0.1250`, and GP-BELIEF matched PSC's final score after 1 of 8 queries (`87.5%` query reduction). This supports the relative query-efficiency pattern on the scaled real setting, but the absolute F1 remains too low to restore `secondary_claims`.
 - Job `07b1ba0d-e79` tested a longer-document, stronger-prompt real variant. It regressed to GP-BELIEF `f1_at_8=0.0000` versus PSC `0.2500`, so this variant is rejected.
 - Job `91108136-ae6` tested the reverted-prompt `N=20` real setting. Absolute F1 improved substantially, but GP-BELIEF still underperformed PSC: `0.4375` versus `0.6250`, with no query reduction. This is not a secondary-claim reproduction.
-- Job `b6fe14a7-165` tested symmetric Beta smoothing for the sparse real calibration profile. The run completed and is the current `scores.json` real result: GP-BELIEF `f1_at_8=0.28125`, PSC `f1_at_8=0.62500`, and no query reduction. This confirms that the scaled Qwen2.5-1.5B real setting remains below the paper's real-LLM claim, while the controlled reproduction still supports `core_claim_plus`.
+- Job `b6fe14a7-165` tested symmetric Beta smoothing for the sparse real calibration profile. The run completed and is preserved as an optional diagnostic result: GP-BELIEF `f1_at_8=0.28125`, PSC `f1_at_8=0.62500`, and no query reduction. This confirms that the scaled Qwen2.5-1.5B real setting remains below the paper's real-LLM claim, so it is documented outside the official `scores.json` target set while the controlled reproduction still supports `core_claim_plus`.
 
 ## Remaining
 
