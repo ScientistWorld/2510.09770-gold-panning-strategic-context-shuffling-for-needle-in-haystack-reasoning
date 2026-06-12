@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: secondary_claims**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -27,5 +27,9 @@
 - CPU job `918d0fa5-af7` completed the end-to-end controlled simulation and `validate.py --compare`.
 - GP-BELIEF substantially outperformed PSC and GP-ENTROPY on the biased profile while the flat-profile control removed the advantage, demonstrating the central claim in the paper's controlled detector setting.
 
+### [2026-06-12 13:36] - secondary_claims
+- CPU job `bd9bf784-f44` completed the calibrated controlled-simulation rerun and `validate.py --compare`.
+- Reproduced the core biased-profile result at paper-scale absolute F1, plus query efficiency, flat-profile control, sparse calibration, calibration-mismatch robustness, and context-scaling behavior.
+
 ## Stop Justification
-- Not stopped. A CPU rerun is being submitted with detector-profile calibration adjusted to improve absolute score quality while preserving the same algorithm and protocol.
+- Stopping at `secondary_claims`. The reusable gym is complete for the paper's controlled detector setting, including method, baseline, evaluation, constraints, packaging, and final scores. Higher milestones would require the full real-LLM FLenQA/MDQA benchmark suite, which is outside this scaled reproduction.

@@ -27,8 +27,6 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
-gpus: 0
-test: false
-milestone: core_claim
-notes: "Rerun the controlled GOLD PANNING simulation with calibrated detector rates to improve absolute F1 while preserving the same method, baseline, and evaluator."
+action: done
+milestone: secondary_claims
+notes: "Packaged and validated the GOLD PANNING controlled-simulation gym. Final scores reproduce the core claim plus query efficiency, flat-control, sparse calibration, mismatch robustness, and context-scaling behavior."
