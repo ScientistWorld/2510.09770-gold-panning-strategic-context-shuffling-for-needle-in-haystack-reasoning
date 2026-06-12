@@ -43,3 +43,8 @@
 - Job `b6fe14a7-165` completed successfully with Beta-smoothed real calibration, but the scaled real FLenQA/Qwen result still did not support the secondary real-LLM claim: GP-BELIEF scored `0.28125` F1 versus PSC `0.62500`.
 - The controlled-detector reproduction remains valid and supports the core claim plus additional controlled constraints and scaling checks.
 - Final milestone remains `core_claim_plus`; restoring `secondary_claims` would require a stronger local model or a larger paper-scale real run that recovers the GP-BELIEF/PSC advantage on actual LLM citations.
+
+### [2026-06-12 16:17] - core_claim_plus
+- Job `b3275510-f7d` completed the final CPU post-hoc train/test evaluation against the saved artifacts.
+- The held-out controlled slice preserved the main result: GP-BELIEF `0.9453` F1 versus PSC `0.6286`, with a 62.5% query reduction and positive calibration-mismatch/context-scaling checks.
+- The optional real FLenQA/Qwen diagnostic remained below the paper's real-LLM claim, so the final milestone stays `core_claim_plus` rather than `secondary_claims`.

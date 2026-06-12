@@ -25,6 +25,8 @@
 - Job `07b1ba0d-e79` tested a longer-document, stronger-prompt real variant. It regressed to GP-BELIEF `f1_at_8=0.0000` versus PSC `0.2500`, so this variant is rejected.
 - Job `91108136-ae6` tested the reverted-prompt `N=20` real setting. Absolute F1 improved substantially, but GP-BELIEF still underperformed PSC: `0.4375` versus `0.6250`, with no query reduction. This is not a secondary-claim reproduction.
 - Job `b6fe14a7-165` tested symmetric Beta smoothing for the sparse real calibration profile. The run completed and is preserved as an optional diagnostic result: GP-BELIEF `f1_at_8=0.28125`, PSC `f1_at_8=0.62500`, and no query reduction. This confirms that the scaled Qwen2.5-1.5B real setting remains below the paper's real-LLM claim, so it is documented outside the official `scores.json` target set while the controlled reproduction still supports `core_claim_plus`.
+- CPU job `b3275510-f7d` evaluated the existing final artifacts on deterministic train/test slices. The held-out controlled slice matched the full-score pattern: GP-BELIEF `0.9453` F1 versus PSC `0.6286`; GP-BELIEF matched PSC by round 3 of 8 (`62.5%` query reduction); flat-profile control remained close (`0.9647` versus `0.9528`); sparse calibration residual was `0.0101`; calibration mismatch retained a `0.0874` F1 advantage; context-scaling gaps were `0.2889` at `N=50` and `0.4101` at `N=200`.
+- The optional train/test real FLenQA/Qwen diagnostic still did not justify a higher milestone: train split GP-BELIEF `0.2857` versus PSC `0.7857`, test split GP-BELIEF `0.2778` versus PSC `0.5000`. It remains a documented negative diagnostic, not part of the official `scores.json` target set.
 
 ## Remaining
 
@@ -45,6 +47,7 @@
 - Job `07b1ba0d-e79` showed that the longer-document prompt made the real calibration profile anti-diagnostic: early-position FPR exceeded TPR, which is not a useful citation detector for the paper's GP-BELIEF setting. I reverted that change and reduced the real document count to keep the same procedure but make the task feasible for Qwen2.5-1.5B-Instruct.
 - Job `91108136-ae6` showed that small real calibration counts can make the estimated profile too sharp. The GP-BELIEF artifacts contained saturated beliefs near 0 or 1 after a few rounds, so the next run uses a symmetric Beta prior in the real calibration estimator to approximate the better-calibrated rates the paper obtains from larger calibration sets.
 - Job `b6fe14a7-165` showed that Beta smoothing alone is not sufficient on the scaled Qwen2.5-1.5B real setting. The smoothed profile reduced overconfidence but also weakened useful position contrast, and PSC remained substantially ahead. I am not claiming `secondary_claims` from this real run.
+- Job `b3275510-f7d` completed successfully. It wrote `scoring/scores_train.json` and `scoring/scores_test.json`; the job logs are quiet because these split evaluators write JSON artifacts rather than printing a comparison table.
 
 ## Deviations from Paper
 
