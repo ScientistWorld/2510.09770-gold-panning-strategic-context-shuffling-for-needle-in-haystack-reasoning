@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
-gpus: 1
+action: done
+gpus: 0
 test: false
-milestone: core_claim_plus
-notes: ""
+milestone: secondary_claims
+notes: "Completed controlled-detector GOLD PANNING reproduction. The method implements Bayesian belief updates with calibrated position diagnosticity, and completed container job bd9bf784-f44 plus local validation pass support the core query-efficiency claim and secondary controlled claims."
