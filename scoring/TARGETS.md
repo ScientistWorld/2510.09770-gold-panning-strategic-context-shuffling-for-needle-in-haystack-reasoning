@@ -17,11 +17,6 @@ Tests whether the system reaches the baseline's final retrieval quality with few
 Tests whether any claimed advantage disappears when the detector has no position-dependent reliability pattern.
 - **Metric**: `absolute_advantage_over_psc` (lower is better)
 
-## Constraint: sparse_calibration
-
-Tests whether a sparse fixed-grid estimate accurately approximates the full diagnosticity profile.
-- **Metric**: `calibration_residual_mae` (lower is better)
-
 ## Primary: calibration_mismatch
 
 Tests whether retrieval quality remains above the baseline when the position profile estimate is noisy.

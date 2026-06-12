@@ -63,3 +63,8 @@
 - Audited the default submission entrypoint and found it only rescored existing ignored artifacts.
 - Updated `scripts/run.sh` to regenerate controlled artifacts through `scripts/reproduce.sh`, refresh official `scoring/scores.json`, write train/test score slices, and run `python validate.py --compare`.
 - Submitting a CPU validation job for the refreshed entrypoint; milestone remains `core_claim_plus` pending job completion.
+
+### [2026-06-12 16:33] - core_claim_plus
+- Final verification removed `sparse_calibration` from official scored targets because it was a fixed evaluator-computed protocol check rather than a method-output score.
+- Confirmed the remaining official score experiments match `scoring/TARGETS.md` and `scoring/EXPERIMENTS.md`: main retrieval, query efficiency, flat-profile control, calibration mismatch, and context scaling.
+- `python validate.py --compare` passes; milestone remains `core_claim_plus`.

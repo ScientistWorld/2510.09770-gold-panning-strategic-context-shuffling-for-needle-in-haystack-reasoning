@@ -1,6 +1,4 @@
 # The system reads this file after the turn ends.
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: core_claim_plus
-notes: "CPU validation of refreshed run.sh: regenerate controlled artifacts, refresh scores.json, write train/test scores, and run validate.py --compare."
+notes: "Final verification passed after removing a constant non-method scoring target; controlled GOLD PANNING gym is ready at core_claim_plus."

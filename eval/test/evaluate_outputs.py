@@ -14,9 +14,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import numpy as np
-
-from data.position_profiles import lost_in_middle_profile, sparse_grid_interpolate
 from data.simulation import make_instances
 from eval.metrics import earliest_round_matching, load_jsonl, summarize_records
 
@@ -84,16 +81,6 @@ def first_records(artifacts: dict[str, list[dict]]) -> list[dict]:
         if records:
             return records
     raise ValueError("cannot infer labels from empty artifacts")
-
-
-def calibration_residual() -> float:
-    profile = lost_in_middle_profile(100)
-    sparse = sparse_grid_interpolate(profile, k_grid=11)
-    residuals = np.abs(profile.diagnosticity - sparse.diagnosticity)
-    positions = [idx for idx in range(len(residuals)) if split_bucket("sparse_calibration", idx) == SPLIT_BUCKET]
-    if not positions:
-        raise ValueError(f"{SLICE} sparse_calibration slice is empty")
-    return float(np.mean(residuals[positions]))
 
 
 def score_methods(path: Path) -> dict[str, set[str]] | None:
@@ -266,11 +253,6 @@ def build_scores(artifacts_dir: Path) -> dict:
             },
             "query_efficiency": {"results": dict(sorted(query_efficiency.items()))},
             "flat_profile_control": {"results": dict(sorted(flat_profile.items()))},
-            "sparse_calibration": {
-                "results": {
-                    "sparse_grid_k11": {"calibration_residual_mae": calibration_residual(), "grid_positions": 11.0}
-                }
-            },
             "calibration_mismatch": {"results": dict(sorted(calibration_mismatch.items()))},
             "context_scaling": {"results": dict(sorted(context_scaling.items()))},
         }

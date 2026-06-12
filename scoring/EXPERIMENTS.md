@@ -12,10 +12,6 @@ Tests whether the same retrieval quality can be achieved with fewer repeated que
 
 Tests whether the claimed advantage depends on a genuine position-sensitive evaluation condition rather than a generic ensembling or scoring artifact.
 
-## sparse_calibration
-
-Tests whether a small fixed set of sampled positions is enough to approximate the full position-reliability profile.
-
 ## calibration_mismatch
 
 Tests whether the retrieval improvement remains when the position-reliability estimate is imperfect.

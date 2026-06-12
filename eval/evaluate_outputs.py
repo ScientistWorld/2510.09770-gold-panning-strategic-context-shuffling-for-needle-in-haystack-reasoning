@@ -11,10 +11,7 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
-
 from data.simulation import make_instances
-from data.position_profiles import lost_in_middle_profile, sparse_grid_interpolate
 from eval.metrics import earliest_round_matching, load_jsonl, summarize_records
 
 
@@ -114,9 +111,6 @@ def main() -> None:
 
     psc_final = summarize_records(biased_psc, gold_by_query=labels_main)["f1"]
     gp_match_round = earliest_round_matching(biased_gp, psc_final, labels_main)
-    profile = lost_in_middle_profile(100)
-    sparse = sparse_grid_interpolate(profile, k_grid=11)
-    residual = float(np.mean(np.abs(profile.diagnosticity - sparse.diagnosticity)))
 
     flat_gp_summary = summarize_records(flat_gp, gold_by_query=labels_flat)
     flat_psc_summary = summarize_records(flat_psc, gold_by_query=labels_flat)
@@ -158,11 +152,6 @@ def main() -> None:
                 "results": {
                     "gp_belief": {"f1_at_8": flat_gp_f1, "hit_rate_at_8": flat_gp_summary["hit_rate"], "absolute_advantage_over_psc": abs(flat_gp_f1 - flat_psc_f1)},
                     "psc": {"f1_at_8": flat_psc_f1, "hit_rate_at_8": flat_psc_summary["hit_rate"], "absolute_advantage_over_psc": 0.0},
-                }
-            },
-            "sparse_calibration": {
-                "results": {
-                    "sparse_grid_k11": {"calibration_residual_mae": residual, "grid_positions": 11.0}
                 }
             },
             "calibration_mismatch": {

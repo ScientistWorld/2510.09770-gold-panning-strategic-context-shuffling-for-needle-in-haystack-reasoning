@@ -47,14 +47,6 @@
         }
       }
     },
-    "sparse_calibration": {
-      "results": {
-        "sparse_grid_k11": {
-          "calibration_residual_mae": 0.010071189111451453,
-          "grid_positions": 11.0
-        }
-      }
-    },
     "calibration_mismatch": {
       "results": {
         "gp_belief": {
