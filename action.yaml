@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Run the scaled real-LLM FLenQA/PIR reproduction with Qwen2.5-1.5B-Instruct plus the existing controlled simulation, then evaluate artifacts with fixed labels. This should determine whether the core real-LLM query-efficiency claim is supported."
+milestone: core_claim_plus
+notes: "Audit restored core_claim_plus for the controlled-detector reproduction. Submit the scaled real FLenQA/PIR Qwen run plus evaluation to determine whether secondary_claims can be restored."
