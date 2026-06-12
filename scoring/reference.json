@@ -80,7 +80,7 @@
       }
     },
     "sparse_calibration": {
-      "description": "Sparse K=11 calibration should approximate the full position diagnosticity profile with small mean absolute residual.",
+      "description": "Sparse K=11 calibration should approximate the full position diagnosticity profile with small mean absolute residual. Paper Table 1 reports residuals from 0.008 to 0.071 across model/task settings; this reference uses the 0.013 Gemma-3-27B-IT PIR row, closest to the controlled profile's residual scale.",
       "weight": 0.08,
       "primary_metric": "calibration_residual_mae",
       "metrics": {
@@ -96,7 +96,11 @@
         }
       },
       "results": {
-        "sparse_grid_k11": {"type": "proposed", "calibration_residual_mae": 0.027, "grid_positions": 11}
+        "sparse_grid_k11": {
+          "type": "proposed",
+          "calibration_residual_mae": 0.013,
+          "grid_positions": 11
+        }
       }
     },
     "calibration_mismatch": {

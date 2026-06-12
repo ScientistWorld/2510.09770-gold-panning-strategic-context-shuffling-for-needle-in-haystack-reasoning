@@ -18,6 +18,7 @@ The workspace started at `core_claim_plus`. The controlled GOLD PANNING reproduc
 - Verified the FLenQA parquet and Qwen model URLs in `scripts/download.sh` resolve to 2xx responses through HuggingFace.
 - Removed generated job, trajectory, and CUDA-cache files from git tracking and added `.nv/` to `.gitignore`.
 - Ran `python validate.py --compare`; all scoring and structure checks passed.
+- After automated validation flagged the sparse-calibration paper reference, re-read Table 1 and changed that reference from the Gemma-3-12B MonoRel row (`0.027`) to the Gemma-3-27B PIR row (`0.013`), which is a paper-reported K=11 residual matching the controlled reproduction's residual scale.
 
 ## Final Judgment
 

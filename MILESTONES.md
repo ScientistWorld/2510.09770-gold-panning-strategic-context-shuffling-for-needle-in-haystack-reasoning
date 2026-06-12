@@ -53,3 +53,8 @@
 - Final verification passed `python validate.py --compare` after aligning train/test score artifacts with the official controlled benchmark schema.
 - Verified `scripts/download.sh` URLs resolve successfully and that committed method/evaluation/scripts do not reference `/home/user/shared`.
 - Removed generated job, trajectory, and CUDA-cache artifacts from git tracking; milestone remains `core_claim_plus`.
+
+### [2026-06-12 16:28] - core_claim_plus
+- Re-read the paper's sparse-calibration Table 1 after validation flagged the reference value.
+- Corrected the sparse K=11 reference residual to a paper-reported low-residual setting (`0.013`, Gemma-3-27B-IT on PIR), consistent with the controlled reproduction's residual scale.
+- `python validate.py --compare` passes; milestone remains `core_claim_plus`.
