@@ -18,6 +18,7 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 ARTIFACTS_DIR="${1:-checkpoints/sim_outputs}"
 
 bash scripts/baseline.sh "$ARTIFACTS_DIR"

@@ -19,6 +19,7 @@
 ## Issues
 
 - A local smoke test failed because `numpy` is not installed on the login Python. I did not install packages manually; dependencies are handled through `environment/setup.sh`.
+- Job `070ad35f-be0` built the container and installed `numpy`, then failed before running experiments because Python path execution from `baseline/psc.py` could not import the workspace `data` package. Fixed by exporting `PYTHONPATH=/home/user` in scripts and adding package markers.
 
 ## Deviations from Paper
 

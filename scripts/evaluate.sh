@@ -24,6 +24,7 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p scoring
 
 ARTIFACTS_DIR="${1:-checkpoints/sim_outputs}"

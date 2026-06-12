@@ -13,6 +13,7 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 export N_INSTANCES="${N_INSTANCES:-5000}"
 export ROUNDS="${ROUNDS:-8}"
 

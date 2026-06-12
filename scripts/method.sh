@@ -10,6 +10,7 @@ set -e
 
 cd /home/user
 
+export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 OUT_DIR="${1:-checkpoints/sim_outputs}"
 N_INSTANCES="${N_INSTANCES:-5000}"
 ROUNDS="${ROUNDS:-8}"

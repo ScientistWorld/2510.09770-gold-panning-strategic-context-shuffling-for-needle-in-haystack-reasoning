@@ -19,5 +19,9 @@
 - Read the paper and extracted the core GOLD PANNING algorithm and evaluation claims.
 - Implemented method, baseline, data/profile utilities, evaluator, scripts, and scoring reference for a managed job run.
 
+### [2026-06-12 13:16] - none
+- First CPU job installed dependencies but failed before method execution due to workspace package import path.
+- Fixed runnable scripts to export the workspace root on `PYTHONPATH`.
+
 ## Stop Justification
 - Not stopped. A CPU job is being prepared to test the method end-to-end.
