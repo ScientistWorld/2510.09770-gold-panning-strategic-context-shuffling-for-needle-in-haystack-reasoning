@@ -130,4 +130,7 @@ The standard controlled setting uses `N=100` candidate documents, exactly one re
 
 # Reproduction Milestones
 
-**Current: secondary_claims**
+**Current: core_claim_plus**
+
+## Stop Justification
+- Completed at milestone `core_claim_plus`.
