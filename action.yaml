@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Rerun the scaled real FLenQA/PIR Qwen experiment after constraining the k=1 observation to one cited document. Previous real run completed but GP-BELIEF underperformed PSC due to citation spam."
+notes: "Rerun controlled checks and scaled real FLenQA/PIR Qwen after improving the one-hop citation prompt and preserving longer evidence documents. Expect stronger real absolute F1 while preserving GP-BELIEF's PSC/query-efficiency advantage."
