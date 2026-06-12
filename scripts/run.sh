@@ -24,6 +24,9 @@ export REAL_TRIALS_PER_POSITION="${REAL_TRIALS_PER_POSITION:-3}"
 export REAL_MAX_NEW_TOKENS="${REAL_MAX_NEW_TOKENS:-24}"
 export REAL_MAX_CITATIONS="${REAL_MAX_CITATIONS:-1}"
 
+echo "Controlled run: N_INSTANCES=${N_INSTANCES}, ROUNDS=${ROUNDS}"
+echo "Real FLenQA/Qwen run: instances=${REAL_N_INSTANCES}, documents=${REAL_N_DOCUMENTS}, rounds=${REAL_ROUNDS}, grid=${REAL_GRID_POSITIONS}, trials=${REAL_TRIALS_PER_POSITION}"
+
 bash scripts/reproduce.sh checkpoints/sim_outputs
 bash scripts/real_reproduce.sh checkpoints/real_outputs checkpoints/sim_outputs
 python validate.py --compare

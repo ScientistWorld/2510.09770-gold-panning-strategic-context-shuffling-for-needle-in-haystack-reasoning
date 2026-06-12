@@ -12,10 +12,11 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 def build_prompt(question: str, documents: tuple[str, ...]) -> str:
     docs = "\n".join(f"[DOC_{idx:03d}] {doc}" for idx, doc in enumerate(documents))
     return (
-        "You are given a question and numbered evidence documents. "
-        "Exactly one document contains the evidence needed to answer the question. "
-        "Return the single best evidence document ID as JSON only in this exact schema: "
-        "{\"cited_ids\": [\"DOC_000\"]}.\n\n"
+        "You are solving one-hop evidence retrieval. "
+        "Exactly one document directly answers or supports the question; all other documents are distractors. "
+        "Select the single document whose facts best establish the answer. "
+        "Do not cite multiple documents and do not explain. "
+        "Return JSON only in this exact schema: {\"cited_ids\": [\"DOC_000\"]}.\n\n"
         f"Question: {question}\n\nDocuments:\n{docs}\n\nJSON:"
     )
 

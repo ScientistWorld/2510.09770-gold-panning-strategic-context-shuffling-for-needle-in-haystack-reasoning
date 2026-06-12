@@ -22,13 +22,12 @@
 - Constraints and secondary controlled-detector checks: the flat-profile control stayed essentially tied (`0.9586` GP-BELIEF versus `0.9544` PSC), sparse K=11 calibration residual MAE was `0.0099`, calibration mismatch retained a `0.1222` F1 advantage over PSC, and the context-scaling advantage increased from `0.2694` at `N=50` to `0.3862` at `N=200`.
 - The real FLenQA/PIR job is pending. It will score `real_flenqa_pir_qwen_scaled` once `checkpoints/real_outputs/real_pir_qwen_gp_belief.jsonl` and `checkpoints/real_outputs/real_pir_qwen_psc.jsonl` exist.
 - Job `53eb1392-819` produced the first real FLenQA/PIR scores: GP-BELIEF `f1_at_8=0.125`, PSC `f1_at_8=0.250`, and no query reduction. This is a failed real-model claim reproduction, not a milestone increase.
+- Job `3d09b8ac-056` produced improved real FLenQA/PIR scores after the one-citation fix: GP-BELIEF `f1_at_8=0.1875`, PSC `f1_at_8=0.1250`, and GP-BELIEF matched PSC's final score after 1 of 8 queries (`87.5%` query reduction). This supports the relative query-efficiency pattern on the scaled real setting, but the absolute F1 remains too low to restore `secondary_claims`.
 
 ## Remaining
 
-- Run the submitted real FLenQA/PIR Qwen job and inspect whether GP-BELIEF beats or matches PSC with fewer queries.
-- If the scaled real run supports the query-efficiency claim, update `MILESTONES.md` to `secondary_claims`.
-- If the scaled real run supports the query-efficiency claim, restore `secondary_claims`; higher milestones would require adding MonoRel, GP-ENTROPY, more instances, and larger models closer to the paper's Gemma/OLMo settings.
-- Rerun the real FLenQA/PIR experiment after the one-citation prompt/parser fix. The rerun uses 16 instances, `N=50`, `T=8`, 7 calibration grid positions, and 3 calibration trials per position.
+- Rerun the real FLenQA/PIR experiment after keeping longer FLenQA fact documents and strengthening the single-evidence prompt. The rerun uses 16 instances, `N=50`, `T=8`, 7 calibration grid positions, and 3 calibration trials per position.
+- If absolute real F1 improves while preserving GP-BELIEF's PSC/query-efficiency advantage, restore `secondary_claims`; higher milestones would require adding MonoRel, GP-ENTROPY, more instances, and larger models closer to the paper's Gemma/OLMo settings.
 
 ## Issues
 
@@ -40,6 +39,7 @@
 - The real path uses Qwen2.5-1.5B-Instruct from `data/downloads/Qwen2.5-1.5B-Instruct` and the verified FLenQA parquet from `data/downloads/flenqa_eval.parquet`; compute nodes have no internet, so `scripts/download.sh` must be run before real jobs on a fresh clone.
 - On 2026-06-12, `scripts/download.sh` was rerun and confirmed both required offline assets are present.
 - The first real run showed Qwen often returned six document IDs despite the one-needle setting. The next run constrains observations to the first parsed citation and prompts for a single best evidence document, matching the `k=1` evaluation target.
+- The second real run fixed citation spam and showed the expected relative GP-BELIEF advantage, but many selected documents were still semantically wrong. The next run keeps up to 800 characters per FLenQA fact document and uses a more explicit one-hop retrieval prompt so Qwen has enough evidence text to make the citation decision.
 
 ## Deviations from Paper
 
@@ -60,5 +60,5 @@
      The test: could someone reading your code identify which algorithm from
      the paper you implemented? If not, you replaced the method. -->
 
-- The paper's main empirical tables use 7B-32B real LLMs on FLenQA-derived MonoRel and PIR MDQA instances. The pending real run uses Qwen2.5-1.5B-Instruct on a scaled PIR subset (`N=50`, `T=8`, 8 instances) because it fits the 10 GPU-hour budget and is already staged locally.
+- The paper's main empirical tables use 7B-32B real LLMs on FLenQA-derived MonoRel and PIR MDQA instances. The real run uses Qwen2.5-1.5B-Instruct on a scaled PIR subset (`N=50`, `T=8`, 16 instances) because it fits the 10 GPU-hour budget and is already staged locally.
 - The controlled-detector experiments reproduce the paper's Section 4.5 setting rather than the main FLenQA table. The algorithm itself is unchanged: the simulator supplies citation observations according to the paper's TPR/FPR observation model, and the method performs the same GOLD PANNING assignment and Bayesian update steps.

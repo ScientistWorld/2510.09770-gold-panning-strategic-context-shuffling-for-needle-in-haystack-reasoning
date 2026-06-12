@@ -23,3 +23,8 @@
 - Job `53eb1392-819` completed and produced real FLenQA/Qwen artifacts, but the real run did not support the claim: GP-BELIEF scored `0.125` F1 versus PSC `0.250`.
 - Diagnosed excessive multi-document citation outputs in the one-needle real task; these inflated false-positive observations and destabilized the Bayes updates.
 - Patched the real LLM interface to request and consume exactly one cited document per query while preserving the GOLD PANNING assignment and belief-update algorithm.
+
+### [2026-06-12 13:54] - core_claim_plus
+- Job `3d09b8ac-056` completed after the one-citation fix. The scaled real FLenQA/Qwen run improved to GP-BELIEF `0.1875` F1 versus PSC `0.1250`, and GP-BELIEF matched PSC after 1 of 8 queries.
+- Did not raise the milestone because absolute real-model F1 remains low compared with the paper's reported FLenQA/PIR results.
+- Patched the real prompt and FLenQA document construction to expose more evidence text and state the one-hop, one-relevant-document retrieval task more explicitly before rerunning.
