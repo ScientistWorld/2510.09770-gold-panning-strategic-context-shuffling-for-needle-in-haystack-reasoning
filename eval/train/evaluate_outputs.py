@@ -57,6 +57,34 @@ def add_common_metrics(records: list[dict], query_count: int, labels: dict[int, 
     return {"f1_at_8": summary["f1"], "hit_rate_at_8": summary["hit_rate"], "query_count": float(query_count)}
 
 
+def method_name_from_path(path: Path, prefix: str) -> str:
+    marker = f"{prefix}_"
+    if not path.stem.startswith(marker):
+        raise ValueError(f"artifact {path} does not match prefix {prefix}")
+    return path.stem[len(marker) :]
+
+
+def load_prefixed_artifacts(artifacts_dir: Path, prefix: str) -> dict[str, list[dict]]:
+    artifacts = {
+        method_name_from_path(path, prefix): load_jsonl(path)
+        for path in sorted(artifacts_dir.glob(f"{prefix}_*.jsonl"))
+    }
+    if not artifacts:
+        raise FileNotFoundError(f"no artifacts found for prefix {prefix!r} in {artifacts_dir}")
+    return artifacts
+
+
+def sliced_artifacts(artifacts: dict[str, list[dict]], experiment: str) -> dict[str, list[dict]]:
+    return {method: slice_records(records, experiment) for method, records in artifacts.items()}
+
+
+def first_records(artifacts: dict[str, list[dict]]) -> list[dict]:
+    for records in artifacts.values():
+        if records:
+            return records
+    raise ValueError("cannot infer labels from empty artifacts")
+
+
 def calibration_residual() -> float:
     profile = lost_in_middle_profile(100)
     sparse = sparse_grid_interpolate(profile, k_grid=11)
@@ -112,115 +140,108 @@ def add_real_flenqa_scores(scores: dict, real_dir: Path, flenqa_path: Path, data
 
 
 def build_scores(artifacts_dir: Path) -> dict:
-    biased_gp_all = load_jsonl(artifacts_dir / "main_biased_gp_belief.jsonl")
-    biased_entropy_all = load_jsonl(artifacts_dir / "main_biased_gp_entropy.jsonl")
-    biased_psc_all = load_jsonl(artifacts_dir / "main_biased_psc.jsonl")
-    flat_gp_all = load_jsonl(artifacts_dir / "flat_gp_belief.jsonl")
-    flat_psc_all = load_jsonl(artifacts_dir / "flat_psc.jsonl")
-    noisy_gp_all = load_jsonl(artifacts_dir / "mismatch_gp_belief.jsonl")
-    scale_50_gp_all = load_jsonl(artifacts_dir / "scale50_gp_belief.jsonl")
-    scale_50_psc_all = load_jsonl(artifacts_dir / "scale50_psc.jsonl")
-    scale_200_gp_all = load_jsonl(artifacts_dir / "scale200_gp_belief.jsonl")
-    scale_200_psc_all = load_jsonl(artifacts_dir / "scale200_psc.jsonl")
+    biased_all = load_prefixed_artifacts(artifacts_dir, "main_biased")
+    flat_all = load_prefixed_artifacts(artifacts_dir, "flat")
+    mismatch_all = load_prefixed_artifacts(artifacts_dir, "mismatch")
+    scale_50_all = load_prefixed_artifacts(artifacts_dir, "scale50")
+    scale_200_all = load_prefixed_artifacts(artifacts_dir, "scale200")
 
-    biased_gp = slice_records(biased_gp_all, "main_biased_profile")
-    biased_entropy = slice_records(biased_entropy_all, "main_biased_profile")
-    biased_psc = slice_records(biased_psc_all, "main_biased_profile")
-    flat_gp = slice_records(flat_gp_all, "flat_profile_control")
-    flat_psc = slice_records(flat_psc_all, "flat_profile_control")
-    noisy_gp = slice_records(noisy_gp_all, "calibration_mismatch")
-    scale_50_gp = slice_records(scale_50_gp_all, "context_scaling_n50")
-    scale_50_psc = slice_records(scale_50_psc_all, "context_scaling_n50")
-    scale_200_gp = slice_records(scale_200_gp_all, "context_scaling_n200")
-    scale_200_psc = slice_records(scale_200_psc_all, "context_scaling_n200")
+    biased = sliced_artifacts(biased_all, "main_biased_profile")
+    flat = sliced_artifacts(flat_all, "flat_profile_control")
+    mismatch = sliced_artifacts(mismatch_all, "calibration_mismatch")
+    scale_50 = sliced_artifacts(scale_50_all, "context_scaling_n50")
+    scale_200 = sliced_artifacts(scale_200_all, "context_scaling_n200")
 
-    labels_main = gold_labels(biased_gp_all, 100, 1, 11)
-    labels_flat = gold_labels(flat_gp_all, 100, 1, 13)
-    labels_mismatch = gold_labels(noisy_gp_all, 100, 1, 17)
-    labels_scale50 = gold_labels(scale_50_gp_all, 50, 1, 19)
-    labels_scale200 = gold_labels(scale_200_gp_all, 200, 1, 23)
+    labels_main = gold_labels(first_records(biased_all), 100, 1, 11)
+    labels_flat = gold_labels(first_records(flat_all), 100, 1, 13)
+    labels_mismatch = gold_labels(first_records(mismatch_all), 100, 1, 17)
+    labels_scale50 = gold_labels(first_records(scale_50_all), 50, 1, 19)
+    labels_scale200 = gold_labels(first_records(scale_200_all), 200, 1, 23)
 
-    psc_final = summarize_records(biased_psc, gold_by_query=labels_main)["f1"]
-    gp_match_round = earliest_round_matching(biased_gp, psc_final, labels_main)
+    if "psc" not in biased or "psc" not in flat or "psc" not in scale_50 or "psc" not in scale_200:
+        raise KeyError("psc artifacts are required for baseline-relative metrics")
 
-    flat_gp_summary = summarize_records(flat_gp, gold_by_query=labels_flat)
-    flat_psc_summary = summarize_records(flat_psc, gold_by_query=labels_flat)
-    mismatch_summary = summarize_records(noisy_gp, gold_by_query=labels_mismatch)
-    biased_psc_summary = summarize_records(biased_psc, gold_by_query=labels_main)
-    scale_50_gp_summary = summarize_records(scale_50_gp, gold_by_query=labels_scale50)
-    scale_50_psc_summary = summarize_records(scale_50_psc, gold_by_query=labels_scale50)
-    scale_200_gp_summary = summarize_records(scale_200_gp, gold_by_query=labels_scale200)
-    scale_200_psc_summary = summarize_records(scale_200_psc, gold_by_query=labels_scale200)
+    biased_psc_summary = summarize_records(biased["psc"], gold_by_query=labels_main)
+    psc_final = biased_psc_summary["f1"]
+    flat_psc_summary = summarize_records(flat["psc"], gold_by_query=labels_flat)
+    scale_50_psc_summary = summarize_records(scale_50["psc"], gold_by_query=labels_scale50)
+    scale_200_psc_summary = summarize_records(scale_200["psc"], gold_by_query=labels_scale200)
 
-    flat_gp_f1 = flat_gp_summary["f1"]
-    flat_psc_f1 = flat_psc_summary["f1"]
-    scale_50_gap = scale_50_gp_summary["f1"] - scale_50_psc_summary["f1"]
-    scale_200_gap = scale_200_gp_summary["f1"] - scale_200_psc_summary["f1"]
+    query_efficiency = {}
+    for method, records in biased.items():
+        if method == "psc":
+            query_efficiency[method] = {
+                "f1_at_matched_query": psc_final,
+                "queries_to_match_psc": 8.0,
+                "query_reduction_pct": 0.0,
+            }
+            continue
+        match_round = earliest_round_matching(records, psc_final, labels_main)
+        query_efficiency[method] = {
+            "f1_at_matched_query": summarize_records(records, match_round - 1, labels_main)["f1"],
+            "queries_to_match_psc": float(match_round),
+            "query_reduction_pct": float((8 - match_round) / 8.0),
+        }
+
+    flat_profile = {}
+    for method, records in flat.items():
+        summary = summarize_records(records, gold_by_query=labels_flat)
+        flat_profile[method] = {
+            "f1_at_8": summary["f1"],
+            "hit_rate_at_8": summary["hit_rate"],
+            "absolute_advantage_over_psc": abs(summary["f1"] - flat_psc_summary["f1"]),
+        }
+    flat_profile["psc"]["absolute_advantage_over_psc"] = 0.0
+
+    calibration_mismatch = {}
+    for method, records in mismatch.items():
+        summary = summarize_records(records, gold_by_query=labels_mismatch)
+        calibration_mismatch[method] = {
+            "f1_at_8": summary["f1"],
+            "hit_rate_at_8": summary["hit_rate"],
+            "advantage_over_psc": summary["f1"] - psc_final,
+        }
+    calibration_mismatch["psc"] = {
+        "f1_at_8": psc_final,
+        "hit_rate_at_8": biased_psc_summary["hit_rate"],
+        "advantage_over_psc": 0.0,
+    }
+
+    context_scaling = {}
+    for method, records in scale_50.items():
+        summary = summarize_records(records, gold_by_query=labels_scale50)
+        name = f"{method}_n50"
+        context_scaling[name] = {
+            "f1_at_8": summary["f1"],
+            "advantage_over_psc": summary["f1"] - scale_50_psc_summary["f1"],
+        }
+    context_scaling["psc_n50"]["advantage_over_psc"] = 0.0
+    for method, records in scale_200.items():
+        summary = summarize_records(records, gold_by_query=labels_scale200)
+        name = f"{method}_n200"
+        context_scaling[name] = {
+            "f1_at_8": summary["f1"],
+            "advantage_over_psc": summary["f1"] - scale_200_psc_summary["f1"],
+        }
+    context_scaling["psc_n200"]["advantage_over_psc"] = 0.0
 
     return {
         "experiments": {
             "main_biased_profile": {
                 "results": {
-                    "gp_belief": add_common_metrics(biased_gp, 8, labels_main),
-                    "gp_entropy": add_common_metrics(biased_entropy, 8, labels_main),
-                    "psc": add_common_metrics(biased_psc, 8, labels_main),
+                    method: add_common_metrics(records, 8, labels_main)
+                    for method, records in sorted(biased.items())
                 }
             },
-            "query_efficiency": {
-                "results": {
-                    "gp_belief": {
-                        "f1_at_matched_query": summarize_records(biased_gp, gp_match_round - 1, labels_main)["f1"],
-                        "queries_to_match_psc": float(gp_match_round),
-                        "query_reduction_pct": float((8 - gp_match_round) / 8.0),
-                    },
-                    "psc": {
-                        "f1_at_matched_query": psc_final,
-                        "queries_to_match_psc": 8.0,
-                        "query_reduction_pct": 0.0,
-                    },
-                }
-            },
-            "flat_profile_control": {
-                "results": {
-                    "gp_belief": {
-                        "f1_at_8": flat_gp_f1,
-                        "hit_rate_at_8": flat_gp_summary["hit_rate"],
-                        "absolute_advantage_over_psc": abs(flat_gp_f1 - flat_psc_f1),
-                    },
-                    "psc": {
-                        "f1_at_8": flat_psc_f1,
-                        "hit_rate_at_8": flat_psc_summary["hit_rate"],
-                        "absolute_advantage_over_psc": 0.0,
-                    },
-                }
-            },
+            "query_efficiency": {"results": dict(sorted(query_efficiency.items()))},
+            "flat_profile_control": {"results": dict(sorted(flat_profile.items()))},
             "sparse_calibration": {
                 "results": {
                     "sparse_grid_k11": {"calibration_residual_mae": calibration_residual(), "grid_positions": 11.0}
                 }
             },
-            "calibration_mismatch": {
-                "results": {
-                    "gp_belief": {
-                        "f1_at_8": mismatch_summary["f1"],
-                        "hit_rate_at_8": mismatch_summary["hit_rate"],
-                        "advantage_over_psc": mismatch_summary["f1"] - psc_final,
-                    },
-                    "psc": {
-                        "f1_at_8": psc_final,
-                        "hit_rate_at_8": biased_psc_summary["hit_rate"],
-                        "advantage_over_psc": 0.0,
-                    },
-                }
-            },
-            "context_scaling": {
-                "results": {
-                    "gp_belief_n50": {"f1_at_8": scale_50_gp_summary["f1"], "advantage_over_psc": scale_50_gap},
-                    "psc_n50": {"f1_at_8": scale_50_psc_summary["f1"], "advantage_over_psc": 0.0},
-                    "gp_belief_n200": {"f1_at_8": scale_200_gp_summary["f1"], "advantage_over_psc": scale_200_gap},
-                    "psc_n200": {"f1_at_8": scale_200_psc_summary["f1"], "advantage_over_psc": 0.0},
-                }
-            },
+            "calibration_mismatch": {"results": dict(sorted(calibration_mismatch.items()))},
+            "context_scaling": {"results": dict(sorted(context_scaling.items()))},
         }
     }
 

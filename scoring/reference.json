@@ -1,13 +1,25 @@
 {
   "experiments": {
     "main_biased_profile": {
-      "description": "Main retrieval result: N=100, k=1, T=8. Paper reports GP-BELIEF above PSC and GP-ENTROPY on position-biased models/tasks.",
+      "description": "Main retrieval result: N=100, k=1, T=8, comparing position-aware search with PSC and GP-ENTROPY on position-biased tasks.",
       "weight": 0.25,
       "primary_metric": "f1_at_8",
       "metrics": {
-        "f1_at_8": {"higher_is_better": true, "coefficient": 1.0},
-        "hit_rate_at_8": {"higher_is_better": true, "coefficient": 0.5},
-        "query_count": {"higher_is_better": false, "coefficient": -0.2}
+        "f1_at_8": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Top-k retrieval F1 after the fixed eight-query budget."
+        },
+        "hit_rate_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of instances where the final prediction includes the relevant document."
+        },
+        "query_count": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Fixed number of black-box queries used for the retrieval decision."
+        }
       },
       "results": {
         "gp_belief": {"type": "proposed", "f1_at_8": 0.93, "hit_rate_at_8": 0.93, "query_count": 8},
@@ -20,9 +32,21 @@
       "weight": 0.15,
       "primary_metric": "query_reduction_pct",
       "metrics": {
-        "f1_at_matched_query": {"higher_is_better": true, "coefficient": 0.8},
-        "queries_to_match_psc": {"higher_is_better": false, "coefficient": -1.0},
-        "query_reduction_pct": {"higher_is_better": true, "coefficient": 1.0}
+        "f1_at_matched_query": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Retrieval F1 at the earliest round where the method matches the PSC final F1 target."
+        },
+        "queries_to_match_psc": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Number of black-box queries required to reach PSC's fixed-budget retrieval quality."
+        },
+        "query_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of the eight-query budget saved while matching PSC's final retrieval quality."
+        }
       },
       "results": {
         "gp_belief": {"type": "proposed", "f1_at_matched_query": 0.88, "queries_to_match_psc": 4, "query_reduction_pct": 0.5},
@@ -34,9 +58,21 @@
       "weight": 0.1,
       "primary_metric": "absolute_advantage_over_psc",
       "metrics": {
-        "f1_at_8": {"higher_is_better": true, "coefficient": 0.5},
-        "hit_rate_at_8": {"higher_is_better": true, "coefficient": 0.3},
-        "absolute_advantage_over_psc": {"higher_is_better": false, "coefficient": -1.0}
+        "f1_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Top-k retrieval F1 in the flat-position control after eight queries."
+        },
+        "hit_rate_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Final relevant-document hit rate in the flat-position control."
+        },
+        "absolute_advantage_over_psc": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Absolute F1 difference from PSC when no positional reliability structure should be exploitable."
+        }
       },
       "results": {
         "gp_belief": {"type": "proposed", "f1_at_8": 0.99, "hit_rate_at_8": 0.99, "absolute_advantage_over_psc": 0.0},
@@ -48,8 +84,16 @@
       "weight": 0.08,
       "primary_metric": "calibration_residual_mae",
       "metrics": {
-        "calibration_residual_mae": {"higher_is_better": false, "coefficient": -1.0},
-        "grid_positions": {"higher_is_better": false, "coefficient": -0.1}
+        "calibration_residual_mae": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Mean absolute error between the sparse diagnosticity estimate and full position profile."
+        },
+        "grid_positions": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Number of position samples used by the sparse calibration grid."
+        }
       },
       "results": {
         "sparse_grid_k11": {"type": "proposed", "calibration_residual_mae": 0.027, "grid_positions": 11}
@@ -60,9 +104,21 @@
       "weight": 0.08,
       "primary_metric": "advantage_over_psc",
       "metrics": {
-        "f1_at_8": {"higher_is_better": true, "coefficient": 0.7},
-        "hit_rate_at_8": {"higher_is_better": true, "coefficient": 0.3},
-        "advantage_over_psc": {"higher_is_better": true, "coefficient": 1.0}
+        "f1_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Top-k retrieval F1 after eight queries with a noisy calibration estimate."
+        },
+        "hit_rate_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Relevant-document hit rate after eight queries with a noisy calibration estimate."
+        },
+        "advantage_over_psc": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "F1 improvement over the PSC baseline under calibration mismatch."
+        }
       },
       "results": {
         "gp_belief": {"type": "proposed", "f1_at_8": 0.93, "hit_rate_at_8": 0.93, "advantage_over_psc": 0.15},
@@ -74,8 +130,16 @@
       "weight": 0.09,
       "primary_metric": "advantage_over_psc",
       "metrics": {
-        "f1_at_8": {"higher_is_better": true, "coefficient": 0.8},
-        "advantage_over_psc": {"higher_is_better": true, "coefficient": 1.0}
+        "f1_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Top-k retrieval F1 after eight queries at the evaluated candidate-set size."
+        },
+        "advantage_over_psc": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "F1 improvement over the same-size PSC baseline."
+        }
       },
       "results": {
         "gp_belief_n50": {"type": "proposed", "f1_at_8": 0.80, "advantage_over_psc": 0.20},
@@ -85,14 +149,30 @@
       }
     },
     "real_flenqa_pir_qwen_scaled": {
-      "description": "Scaled real-LLM PIR MDQA reproduction using Qwen2.5-1.5B-Instruct on FLenQA-derived instances. Paper targets are from the PIR query-efficiency result: GP-BELIEF reaches strong F1 with fewer queries than PSC.",
+      "description": "Scaled real-LLM PIR MDQA reproduction using Qwen2.5-1.5B-Instruct on FLenQA-derived instances, measuring whether GP-BELIEF reaches strong F1 with fewer queries than PSC.",
       "weight": 0.25,
       "primary_metric": "query_reduction_pct",
       "metrics": {
-        "f1_at_8": {"higher_is_better": true, "coefficient": 1.0},
-        "hit_rate_at_8": {"higher_is_better": true, "coefficient": 0.5},
-        "queries_to_match_psc": {"higher_is_better": false, "coefficient": -1.0},
-        "query_reduction_pct": {"higher_is_better": true, "coefficient": 1.0}
+        "f1_at_8": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Top-k retrieval F1 after the fixed eight-query budget on the optional real-data diagnostic."
+        },
+        "hit_rate_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of optional real-data instances where the final prediction includes the relevant document."
+        },
+        "queries_to_match_psc": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Queries required to match PSC's fixed-budget F1 on the optional real-data diagnostic."
+        },
+        "query_reduction_pct": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of the query budget saved while matching PSC on the optional real-data diagnostic."
+        }
       },
       "results": {
         "gp_belief": {"type": "proposed", "f1_at_8": 0.88, "hit_rate_at_8": 0.88, "queries_to_match_psc": 4, "query_reduction_pct": 0.5},
