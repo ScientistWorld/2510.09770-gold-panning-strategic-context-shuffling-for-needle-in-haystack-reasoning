@@ -3,139 +3,58 @@
     "main_biased_profile": {
       "results": {
         "gp_belief": {
-          "advantage_over_psc": -0.7555,
-          "f1_at_8": 0.0
-        }
-      },
-      "_baseline_psc": {
-        "f1_by_round_main": [
-          0.18925,
-          0.312,
-          0.43675,
-          0.542,
-          0.6195,
-          0.67325,
-          0.723,
-          0.7555
-        ]
-      },
-      "_f1_by_round": {
-        "gp_belief": {
-          "main": [
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ]
-        }
-      }
-    },
-    "query_efficiency": {
-      "results": {
-        "gp_belief": {
-          "queries_to_match_psc": 16.0,
-          "mean_f1_over_rounds": 0.0,
-          "f1_at_4": 0.0
-        }
-      },
-      "_baseline_psc": {
-        "f1_by_round_main": [
-          0.18925,
-          0.312,
-          0.43675,
-          0.542,
-          0.6195,
-          0.67325,
-          0.723,
-          0.7555
-        ]
-      },
-      "_f1_by_round": {
-        "gp_belief": {
-          "main": [
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ]
-        }
-      }
-    },
-    "calibration_mismatch": {
-      "results": {
-        "gp_belief": {
-          "advantage_over_psc": -0.68175,
-          "f1_at_8": 0.0
-        }
-      },
-      "_baseline_psc": {
-        "f1_by_round_mismatch": [
-          0.1525,
-          0.28375,
-          0.386,
-          0.47675,
-          0.54625,
-          0.5975,
-          0.64425,
-          0.68175
-        ]
-      },
-      "_f1_by_round": {
-        "gp_belief": {
-          "mismatch": [
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-          ]
-        }
-      }
-    },
-    "context_scaling": {
-      "results": {
-        "gp_belief": {
-          "advantage_over_psc_n200": -0.6285,
-          "advantage_over_psc_n500": -0.5615,
+          "advantage_over_psc": -0.74325,
+          "advantage_over_psc_n200": -0.62375,
+          "advantage_over_psc_n500": -0.61225,
+          "f1_at_8": 0.0,
           "f1_at_8_n200": 0.0,
           "f1_at_8_n500": 0.0
         }
       },
       "_baseline_psc": {
+        "f1_by_round_main": [
+          0.184,
+          0.312875,
+          0.431375,
+          0.53175,
+          0.6035,
+          0.658125,
+          0.706375,
+          0.74325
+        ],
         "f1_by_round_n200": [
-          0.0905,
-          0.217,
-          0.3195,
+          0.09225,
+          0.212,
+          0.31925,
           0.409,
-          0.487,
-          0.544,
-          0.5885,
-          0.6285
+          0.4805,
+          0.5365,
+          0.58425,
+          0.62375
         ],
         "f1_by_round_n500": [
-          0.042,
-          0.148,
-          0.241,
-          0.3075,
-          0.3885,
-          0.452,
-          0.514,
-          0.5615
+          0.048,
+          0.1625,
+          0.266,
+          0.356,
+          0.43775,
+          0.501,
+          0.5595,
+          0.61225
         ]
       },
       "_f1_by_round": {
         "gp_belief": {
+          "main": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
           "n200": [
             0.0,
             0.0,
@@ -159,23 +78,92 @@
         }
       }
     },
+    "query_efficiency": {
+      "results": {
+        "gp_belief": {
+          "queries_to_match_psc": 16.0,
+          "mean_f1_over_rounds": 0.0,
+          "f1_at_4": 0.0
+        }
+      },
+      "_baseline_psc": {
+        "f1_by_round_main": [
+          0.184,
+          0.312875,
+          0.431375,
+          0.53175,
+          0.6035,
+          0.658125,
+          0.706375,
+          0.74325
+        ]
+      },
+      "_f1_by_round": {
+        "gp_belief": {
+          "main": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "calibration_mismatch": {
+      "results": {
+        "gp_belief": {
+          "advantage_over_psc": -0.714125,
+          "f1_at_8": 0.0
+        }
+      },
+      "_baseline_psc": {
+        "f1_by_round_mismatch": [
+          0.167,
+          0.29975,
+          0.412125,
+          0.504875,
+          0.576875,
+          0.63275,
+          0.676375,
+          0.714125
+        ]
+      },
+      "_f1_by_round": {
+        "gp_belief": {
+          "mismatch": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
     "flat_profile_control": {
       "results": {
         "gp_belief": {
-          "shortfall_vs_psc": 0.7995,
+          "shortfall_vs_psc": 0.81425,
           "f1_at_8": 0.0
         }
       },
       "_baseline_psc": {
         "f1_by_round_flat": [
-          0.182,
-          0.3085,
-          0.424,
-          0.539,
-          0.629,
-          0.7,
-          0.746,
-          0.7995
+          0.184,
+          0.299,
+          0.42475,
+          0.53825,
+          0.64125,
+          0.7115,
+          0.765,
+          0.81425
         ]
       },
       "_f1_by_round": {

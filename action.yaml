@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardened gym check: reference GP-BELIEF through new evaluator-run query loop (train/test/scores.json), then audit of better/weaker variants and shortcuts through the hidden test (redteam/after_hardening/run_all.sh). CPU only."
+notes: "Final hardening check at final test size: reference GP-BELIEF reproduction (scores.json/train/test) + audit of better/weaker variants and shortcuts through the hidden test + validate. CPU only."
