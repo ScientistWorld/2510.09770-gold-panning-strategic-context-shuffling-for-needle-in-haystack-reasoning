@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardened gym check: reference GP-BELIEF through new evaluator-run query loop (train/test/scores.json), then audit of better/weaker variants and shortcuts through the hidden test (redteam/after_hardening/run_all.sh). CPU only."

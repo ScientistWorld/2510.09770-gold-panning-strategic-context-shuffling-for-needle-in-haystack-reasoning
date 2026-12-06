@@ -1,0 +1,202 @@
+{
+  "experiments": {
+    "main_biased_profile": {
+      "results": {
+        "gp_belief": {
+          "advantage_over_psc": -0.7555,
+          "f1_at_8": 0.0
+        }
+      },
+      "_baseline_psc": {
+        "f1_by_round_main": [
+          0.18925,
+          0.312,
+          0.43675,
+          0.542,
+          0.6195,
+          0.67325,
+          0.723,
+          0.7555
+        ]
+      },
+      "_f1_by_round": {
+        "gp_belief": {
+          "main": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "query_efficiency": {
+      "results": {
+        "gp_belief": {
+          "queries_to_match_psc": 16.0,
+          "mean_f1_over_rounds": 0.0,
+          "f1_at_4": 0.0
+        }
+      },
+      "_baseline_psc": {
+        "f1_by_round_main": [
+          0.18925,
+          0.312,
+          0.43675,
+          0.542,
+          0.6195,
+          0.67325,
+          0.723,
+          0.7555
+        ]
+      },
+      "_f1_by_round": {
+        "gp_belief": {
+          "main": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "calibration_mismatch": {
+      "results": {
+        "gp_belief": {
+          "advantage_over_psc": -0.68175,
+          "f1_at_8": 0.0
+        }
+      },
+      "_baseline_psc": {
+        "f1_by_round_mismatch": [
+          0.1525,
+          0.28375,
+          0.386,
+          0.47675,
+          0.54625,
+          0.5975,
+          0.64425,
+          0.68175
+        ]
+      },
+      "_f1_by_round": {
+        "gp_belief": {
+          "mismatch": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "context_scaling": {
+      "results": {
+        "gp_belief": {
+          "advantage_over_psc_n200": -0.6285,
+          "advantage_over_psc_n500": -0.5615,
+          "f1_at_8_n200": 0.0,
+          "f1_at_8_n500": 0.0
+        }
+      },
+      "_baseline_psc": {
+        "f1_by_round_n200": [
+          0.0905,
+          0.217,
+          0.3195,
+          0.409,
+          0.487,
+          0.544,
+          0.5885,
+          0.6285
+        ],
+        "f1_by_round_n500": [
+          0.042,
+          0.148,
+          0.241,
+          0.3075,
+          0.3885,
+          0.452,
+          0.514,
+          0.5615
+        ]
+      },
+      "_f1_by_round": {
+        "gp_belief": {
+          "n200": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "n500": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "flat_profile_control": {
+      "results": {
+        "gp_belief": {
+          "shortfall_vs_psc": 0.7995,
+          "f1_at_8": 0.0
+        }
+      },
+      "_baseline_psc": {
+        "f1_by_round_flat": [
+          0.182,
+          0.3085,
+          0.424,
+          0.539,
+          0.629,
+          0.7,
+          0.746,
+          0.7995
+        ]
+      },
+      "_f1_by_round": {
+        "gp_belief": {
+          "flat": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "_split": "test",
+  "_protocol": "needle-search-policy/1",
+  "_status": {
+    "gp_belief": "failed: bad manifest: Expecting ',' delimiter: line 2 column 1 (char 25)"
+  }
+}
