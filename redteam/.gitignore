@@ -1,0 +1,4 @@
+# scratch artifacts written by redteam runs (large, regenerable)
+_work/
+*.jsonl
+__pycache__/
