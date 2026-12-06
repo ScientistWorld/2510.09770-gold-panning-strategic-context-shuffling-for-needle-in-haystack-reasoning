@@ -34,8 +34,15 @@ def runner_check() -> dict:
             out[p.name] = "missing in ref_seed0"
             continue
         a, b = preds(p), preds(q)
-        diff = sum(1 for x, y in zip(a, b) if x != y) + abs(len(a) - len(b))
-        out[p.name] = f"{diff} differing records of {len(a)}"
+        diff = sum(1 for x, y in zip(a, b) if x != y)
+        out[p.name] = f"{diff} differing records in the shared prefix; lengths packaged={len(a)} redteam={len(b)}"
+    big = WORK / "ref_seed0_n5000" / "artifacts"
+    for p in sorted(REF.glob("*.jsonl")):
+        q = big / p.name
+        if q.exists():
+            a, b = preds(p), preds(q)
+            diff = sum(1 for x, y in zip(a, b) if x != y)
+            out[f"n5000:{p.name}"] = f"{diff} differing records in the shared prefix; lengths packaged={len(a)} n5000={len(b)}"
     return out
 
 

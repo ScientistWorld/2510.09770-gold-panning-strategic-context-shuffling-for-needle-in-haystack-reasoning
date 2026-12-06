@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -182,7 +183,9 @@ def main() -> None:
     p.add_argument("--detector", default="true", choices=["true", "easy"])
     p.add_argument("--noise-offset", type=int, default=0)
     p.add_argument("--total-rounds", type=int, default=8)
-    p.add_argument("--n-instances", type=int, default=5000)
+    # 3000 = instance count of the packaged reference artifacts behind scoring/scores_test.json
+    # (scripts/method.sh defaults to 5000; see ref_seed0_n5000)
+    p.add_argument("--n-instances", type=int, default=int(os.environ.get("REDTEAM_N_INSTANCES", "3000")))
     a = p.parse_args()
 
     if a.kind == "gp":

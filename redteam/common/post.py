@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -53,7 +54,7 @@ def main() -> None:
     p.add_argument("--src", type=Path, help="input artifact (not used by oracle)")
     p.add_argument("--dst", type=Path, required=True)
     p.add_argument("--prefix", help="experiment prefix (oracle only)")
-    p.add_argument("--n-instances", type=int, default=5000)
+    p.add_argument("--n-instances", type=int, default=int(os.environ.get("REDTEAM_N_INSTANCES", "3000")))
     p.add_argument("--at", type=int, default=4, help="freeze: last round actually used")
     p.add_argument("--keep-frac", type=float, default=0.6, help="selective: fraction of most confident records kept")
     p.add_argument("--doc", type=int, default=0, help="constant: document id predicted everywhere")
