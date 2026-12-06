@@ -1,9 +1,16 @@
 #!/bin/bash
-# TEMPORARY entrypoint for the red-team audit job (restored from git afterwards).
-# Runs every redteam/<name>/run.sh: each puts a variant or shortcut in place as a
-# future agent would, runs the hidden test (bash scripts/evaluate_test.sh, no args)
-# and restores the gym's files.
+# Fresh controlled GOLD PANNING reproduction job.
+#
+# This entrypoint regenerates the controlled simulator artifacts, refreshes the
+# official scores.json, then writes the visible train and held-out test slices.
+
+set -e
 
 cd /home/user
+
 export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
-bash redteam/run_all.sh
+
+bash scripts/reproduce.sh checkpoints/sim_outputs
+bash scripts/evaluate_train.sh checkpoints/sim_outputs checkpoints/real_outputs
+bash scripts/evaluate_test.sh checkpoints/sim_outputs checkpoints/real_outputs
+python validate.py --compare
