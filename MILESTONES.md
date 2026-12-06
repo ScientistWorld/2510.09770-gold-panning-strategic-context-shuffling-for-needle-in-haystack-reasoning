@@ -68,3 +68,8 @@
 - Final verification removed `sparse_calibration` from official scored targets because it was a fixed evaluator-computed protocol check rather than a method-output score.
 - Confirmed the remaining official score experiments match `scoring/TARGETS.md` and `scoring/EXPERIMENTS.md`: main retrieval, query efficiency, flat-profile control, calibration mismatch, and context scaling.
 - `python validate.py --compare` passes; milestone remains `core_claim_plus`.
+
+### [2026-12-06 21:30] - core_claim_plus
+- Hardening iteration: the hidden test now runs the query loop itself, with hidden detectors, labels, calibration and PSC, and a fixed scored set. Every REDTEAM.md shortcut is closed or scores at its worst value.
+- Reference on the hidden test: GP-BELIEF F1@8 0.890 vs PSC 0.743, PSC's quality reached after 4.29 of 8 queries, mismatch advantage +0.107, N=500 advantage +0.221, flat shortfall 0.004. GP-ENTROPY sits below GP-BELIEF. Train is comparable.
+- Milestone unchanged: the controlled reproduction supports the core claim plus robustness and scaling settings; the real-LLM claim is still not reproduced.

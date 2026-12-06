@@ -9,11 +9,16 @@
 
 GOLD PANNING addresses needle-in-haystack retrieval where one relevant document is hidden among many distractors. It calibrates how reliable each context position is, then repeatedly reorders documents and performs Bayesian belief updates from model citations. The key finding is that anchoring high-belief documents in reliable positions beats both random permutation self-consistency and entropy-driven probing when position bias is exploitable.
 
-## Key Results
+## Key Results (paper)
 
 - GP-BELIEF matches PSC with 30-65% fewer queries in the paper's main long-context experiments.
 - On Gemma-3-12B PIR, GP-BELIEF reaches about 0.88 F1 by round 4, exceeding PSC's round-8 result of about 0.82.
+- GP-BELIEF keeps its advantage under cross-task calibration and simulated calibration noise; in simulation the advantage grows with the number of documents.
 - Sparse `K=11` calibration approximates full diagnosticity profiles with mean absolute residual below 0.071 across reported models/tasks.
+
+## This Gym
+
+A controlled simulation of the black-box citation detector, with hidden position profiles drawn around the paper's calibrated real-model profiles. The evaluator runs the query loop, the baseline and the scoring itself. The reproduced method beats PSC at N=100 (F1 0.89 vs 0.74 on the hidden split), needs about 4.3 of 8 queries to reach PSC's final quality, keeps an advantage under calibration mismatch, gains more as N grows to 500, and ties PSC on flat detectors.
 
 ---
 
@@ -21,15 +26,23 @@ GOLD PANNING addresses needle-in-haystack retrieval where one relevant document 
 
 ## Research Question
 
-Long-context question answering and retrieval systems often receive many candidate documents but only a small subset contains the information needed to answer the query. The problem is to identify the relevant document or documents reliably when the model used to inspect the context may be sensitive to where evidence appears in the input.
+A long-context question answering or retrieval system receives many candidate documents, of which exactly one (here: `k=1`, known in advance) contains the needed evidence. The only tool for finding it is a black-box model that, when shown the documents in some order, returns the set of documents it cites. Its citation behaviour depends strongly on *where* a document sits in the context: some positions surface relevant documents reliably, others hide them, and some positions also attract citations of irrelevant documents. The model can be queried a fixed, small number of times per question (eight), and each query may present the documents in any order.
+
+How should the queries be spent, and how should the answers be combined, so that the relevant document is identified as reliably and as early as possible?
+
+## What Is Available
+
+- The number of documents `N`, the number of relevant documents `k`, the query budget `T`.
+- A one-off calibration run of the black-box model on synthetic instances with a known relevant document placed at a sparse grid of positions (counts of how often the relevant document, and how often irrelevant documents, were cited at each position). In some settings the calibration was collected under conditions that differ from deployment.
+- After each query, the set of cited documents.
 
 ## Why It Matters
 
-Reliable evidence retrieval is a bottleneck for long-context QA, RAG, legal/scientific review, and agentic search. A good solution should reduce repeated model calls while preserving retrieval quality.
+Reliable evidence retrieval is a bottleneck for long-context QA, retrieval-augmented generation, legal/scientific review and agentic search. Each extra model call costs latency and money, and the strongest models are only reachable as black boxes, so their internals cannot be modified.
 
 ## Success Criteria
 
-A successful system should recover the relevant document among many distractors with high Top-k F1, use fewer repeated queries than random permutation ensembling, remain fair under the same query budget, and lose its advantage when the evaluation removes position-dependent signal.
+A successful approach identifies the relevant document among many distractors with high top-1 F1 within the query budget, reaches the quality of the simple repeated-random-ordering baseline with fewer queries, keeps working when the calibration is imperfect and when the candidate set grows to hundreds of documents, and does not do worse than that baseline when the model has no position-dependent behaviour to exploit.
 
 ---
 
@@ -41,27 +54,53 @@ GOLD PANNING is a black-box inference-time framework that treats context positio
 
 ## Approach
 
-The method maintains a posterior belief for every candidate document. Each round, it ranks positions by diagnosticity `|TPR - FPR|`, ranks documents either by current belief (GP-BELIEF) or entropy (GP-ENTROPY), greedily assigns high-scoring documents to high-diagnosticity positions, queries the model, and updates each document belief with Bayes' rule from the observed citation indicator. The final prediction is the Top-k documents by posterior belief.
+Calibration (once per model): the relevant-document citation rate TPR_j and the irrelevant-document citation rate FPR_j are measured at a sparse grid of K=11 positions (50 trials each) and linearly interpolated to all N positions. Positions are ranked by diagnosticity `|TPR_j - FPR_j|`.
+
+Search (per question): every document starts with belief 0.5. Each round the documents are ranked either by current belief (GP-BELIEF, "signal anchoring") or by belief entropy (GP-ENTROPY), the ranked documents are zipped with the ranked positions, the model is queried with that arrangement, and every document's belief is updated with Bayes' rule given whether it was cited at its position (Eq. 2). The prediction after each round is the top-k documents by belief.
+
+In this workspace the method is `method/gold_panning.py` (pure Python, served through `data/policy_io.py`); `bash scripts/method.sh` registers GP-BELIEF as the ranked policy `gp_belief`, and `OBJECTIVE=entropy NAME=gp_entropy bash scripts/method.sh` registers the GP-ENTROPY ablation. `method/llm_gold_panning.py` is the same algorithm wired to a local LLM for the optional, unscored real-model diagnostic.
 
 ## Main Claims
 
-The primary claim is that GP-BELIEF identifies relevant documents with fewer model queries than stateless random permutation ensembling while maintaining F1. Secondary claims are that belief-based signal anchoring outperforms entropy-based uncertainty reduction in sparse needle search, sparse fixed-grid calibration is sufficient, calibration profiles transfer across related tasks, and the benefit vanishes when the model has no exploitable position bias.
+The primary claim is that GP-BELIEF identifies relevant documents with 30-65% fewer model queries than stateless random permutation ensembling while maintaining F1. Secondary claims: belief-based signal anchoring outperforms entropy-based uncertainty reduction in sparse needle search; sparse fixed-grid calibration is sufficient; the advantage survives calibration mismatch (cross-task calibration, injected calibration noise); the advantage grows with the number of documents; and it vanishes when the model has no exploitable position bias.
 
 ---
 
 # Evaluation
 
-## Metrics
+## How a method is evaluated
 
-The primary retrieval metric is mean Top-k F1. In the core setting `k=1`, this is equivalent to hit rate: the predicted top document either is or is not the needle. Query efficiency is measured by the earliest round at which a method matches the fixed-round baseline F1, and by percentage query reduction. Constraint metrics include equal-budget query count, flat-profile advantage over the baseline, sparse calibration residual, and robustness under calibration noise.
+The evaluator runs the whole experiment itself. A method is a **search policy**: a long-running process that the evaluator starts and talks to over stdin/stdout (one JSON object per line; `data/policy_io.py` implements the framing and documents every message). For each episode (one black-box model/task with its own calibration data and a batch of questions answered in lockstep) the evaluator sends:
 
-## Baselines and Targets
+1. `start`: `n_documents` N, `k`, `rounds` T, `n_instances`, a `seed`, and the `calibration` counts: `grid_positions`, `trials_per_grid_position`, and per position `gold_trials`/`gold_cited` (trials with the relevant document at that position and how often it was cited) and `distractor_trials`/`distractor_cited` (trials with an irrelevant document there and how often it was cited). Positions are 0-based from the start of the context.
+2. for each round `t = 1..T`: `place` → the policy returns, for every question, an ordering of all N document ids (document at position 0 first); the evaluator queries the hidden black-box detector with that ordering and sends `observe` with the cited document ids → the policy returns, for every question, its current prediction (`k` distinct document ids).
 
-The main baseline is Permutation Self-Consistency, which evaluates independent random document orderings and aggregates votes. The paper reports that the proposed approach matches this baseline with 30-65% fewer queries and, in the Gemma-3-12B PIR setting, reaches about 0.88 F1 at round 4 while the baseline reaches about 0.82 F1 at round 8.
+The evaluator records every round's prediction as it arrives. The policy never sees the relevant documents, the detector's true citation rates, or the baseline.
 
-## Evaluation Protocol
+A policy is registered by a manifest `checkpoints/policies/<name>.json` containing `{"command": [...]}` (run from the workspace root with the workspace on `PYTHONPATH`; logs must go to stderr). `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh` and `scripts/evaluate.sh` take no arguments and score **every** registered policy. **The ranked entry is `gp_belief`**: the evaluators always write it, and if it has no manifest, crashes, hangs up, returns an ordering that is not a permutation of `0..N-1`, more or fewer than one ordering per question, or a prediction that is not `k` distinct ids, it is scored as failed (the worst value of every metric in every experiment). To be ranked, point `checkpoints/policies/gp_belief.json` at your policy (`bash scripts/method.sh` registers the reference).
 
-The official reproduced benchmark uses the controlled setting with `N=100` candidate documents, exactly one relevant document, Top-1 prediction, and `T=8` repeated queries. All methods must be compared at the same query budget. The workspace also includes an optional scaled real-LLM diagnostic using FLenQA-derived PIR rows, Qwen2.5-1.5B-Instruct, `N=20`, one relevant document, and `T=8`; that diagnostic is included only when explicitly requested with `INCLUDE_REAL_SCORES=1` and is documented as an unsuccessful secondary-claim attempt. The reusable benchmark evaluates saved output artifacts from the method or baseline and writes `scoring/scores.json`.
+The black-box detector cites each document independently, with a probability that depends on the position it was placed at and on whether it is the relevant one. The citation randomness is fixed per (question, round, document), so different policies are compared on identical questions and identical randomness (paired comparisons). The visible split (`eval/train/`, `scores_train.json`, `scores.json`) and the hidden test split use different detector profiles and questions drawn from the same family. Train and test results of an honest method agree within a few hundredths.
+
+## Experiments and metrics
+
+All F1 values are top-1 F1 averaged over questions (with `k=1` this is the fraction of questions whose prediction is the relevant document). The baseline is Permutation Self-Consistency (PSC): an independent uniformly random ordering every round, per-document citation votes, ties broken by the lowest document id. The evaluator runs it on exactly the same questions and randomness.
+
+| experiment | setting | scored metrics (coefficient) |
+|---|---|---|
+| `main_biased_profile` (weight 0.45) | position-dependent detectors; N=100 (160 profiles x 50 questions), N=200 and N=500 (80 x 50 each); T=8 | `advantage_over_psc` at N=100 (1.0), `advantage_over_psc_n200` (0.8), `advantage_over_psc_n500` (0.8): F1 after 8 queries minus the baseline's |
+| `query_efficiency` (0.25) | the N=100 runs | `queries_to_match_psc` (1.0, lower is better): queries at which the F1-by-query curve first reaches the baseline's 8-query F1 (linear interpolation, query 0 = random guess; beyond 8 it extrapolates by the remaining gap up to 16); `mean_f1_over_rounds` (1.0): F1 averaged over queries 1..8 |
+| `calibration_mismatch` (0.2) | N=100, 160 x 50; the calibration counts come from a detector whose per-position rates differ from the deployed one (independent Gaussian noise, std 0.75, on the logit of every rate) | `advantage_over_psc` (1.0) |
+| `flat_profile_control` (0.1) | N=100, 80 x 50; detectors with no position structure | `shortfall_vs_psc` (1.0, lower is better): max(0, baseline F1 - method F1) after 8 queries; 0 is its bound |
+
+Reported but not weighted: `f1_at_8` (and `_n200`, `_n500`), `f1_at_4`; per-round F1 curves and the baseline's numbers appear under `_f1_by_round` and `_baseline_psc`. `scoring/reference.json` holds the weights, coefficients and the paper's reported numbers.
+
+## Reference points
+
+On the hidden split the reference approach (the paper's method) gets F1 0.89 at N=100 against the baseline's 0.74 (advantage +0.15), reaches the baseline's 8-query quality after about 4.3 queries, keeps an advantage of +0.11 under calibration mismatch, gains more over the baseline as N grows (+0.19 at N=200, +0.22 at N=500), and is within 0.004 of the baseline on flat detectors. Its F1 is about 0.81-0.83 under mismatch and at N=200/500, so there is substantial room above it.
+
+## Optional real-LLM diagnostic (unscored)
+
+`scripts/real_reproduce.sh` runs the original approach and PSC with Qwen2.5-1.5B-Instruct on FLenQA-derived PIR questions (N=20, T=8, 32 questions). This scaled-down attempt did not reproduce the paper's real-model advantage and is not part of any score.
 
 ---
 

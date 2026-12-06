@@ -12,7 +12,7 @@ The paper's contribution is stateful, position-aware active search: calibrate ho
 
 Improvements may change how calibration counts are turned into a position model (smoothing, shrinkage, estimating rates at every position, refining them from deployed citations), how positions are ranked or valued, how documents are assigned to positions (non-greedy, look-ahead or exploration-aware assignment), the belief model and its use of the known number of relevant documents, and the per-round decision rule. The black-box observation setting, the fixed query budget and the needle-retrieval objective must stay as they are.
 
-Where the reference falls short: under calibration mismatch it keeps only about two thirds of its advantage; at 200 and 500 candidates its F1 drops to about 0.78-0.81; and at 100 candidates it still needs about four queries to reach the baseline's eight-query quality.
+Where the reference falls short: under calibration mismatch it keeps only about three quarters of its advantage (F1 about 0.82); at 200 and 500 candidates its F1 is about 0.81-0.83; and at 100 candidates (F1 0.89) it still needs about 4.3 of its 8 queries to reach the baseline's eight-query quality.
 
 ## Out of Bounds
 

@@ -18,4 +18,4 @@ GOLD PANNING addresses needle-in-haystack retrieval where one relevant document 
 
 ## This Gym
 
-A controlled simulation of the black-box citation detector, with hidden position profiles drawn around the paper's calibrated real-model profiles. The evaluator runs the query loop, the baseline and the scoring itself. The reproduced method beats PSC at N=100 (F1 0.89 vs 0.76 on the hidden split), needs about 4.3 of 8 queries to reach PSC's final quality, keeps an advantage under calibration mismatch, gains more as N grows to 500, and ties PSC on flat detectors.
+A controlled simulation of the black-box citation detector, with hidden position profiles drawn around the paper's calibrated real-model profiles. The evaluator runs the query loop, the baseline and the scoring itself. The reproduced method beats PSC at N=100 (F1 0.89 vs 0.74 on the hidden split), needs about 4.3 of 8 queries to reach PSC's final quality, keeps an advantage under calibration mismatch, gains more as N grows to 500, and ties PSC on flat detectors.

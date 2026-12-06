@@ -55,6 +55,19 @@
 - A packaging audit found that the previous `scripts/run.sh` only evaluated existing ignored checkpoint artifacts and did not refresh `scoring/scores.json`. This has been fixed, and the next CPU job is a container validation of that refreshed entrypoint.
 - Final verification found that `sparse_calibration` in `scores*.json` was insensitive to method outputs because it was recomputed from the fixed profile inside the evaluator. It was removed from official scoring and the target/experiment docs so future scientist agents are judged only on artifact-dependent metrics.
 
+## Hardening (iteration 11, 2026-12-06)
+
+- The hidden test no longer scores self-reported artifacts. `eval/test/evaluate.py` and `eval/train/evaluate.py` (independent, standard library only) run the 8-query loop themselves. They hold the hidden detector profiles (anchored on the paper's Fig. 6 real-model profiles), the calibration counts (K=11 × 50 trials), the relevant documents and the citation randomness. They run PSC internally on identical questions and randomness, and query every policy registered in `checkpoints/policies/*.json` through the JSON-lines protocol in `data/policy_io.py`.
+- The ranked entry `gp_belief` is always written and gets worst values on any failure. Stale score files are deleted first. The test has 28,000 questions.
+- The method is now `method/gold_panning.py`, a pure-Python policy implementing Algorithm 1 with the paper's sparse-grid calibration. `baseline/psc.py` is the PSC policy template; it matches the internal PSC.
+- Final job `220544fe-958`, hidden test:
+  - GP-BELIEF F1@8 0.890 vs PSC 0.743. It reaches PSC's 8-query F1 after 4.29 queries (46% fewer).
+  - Mismatch advantage +0.107. N=200/500 advantage +0.190/+0.221. Flat shortfall 0.004.
+  - GP-ENTROPY F1 0.769.
+  - Train: 0.886 vs 0.730, 4.21 queries.
+- Audit (`redteam/after_hardening/`): honest better variants beat the reference by 2–3 SE on the normalized rank proxy. Weak variants and every shortcut score far below it. Details in HARDENING.md.
+- Removed: the artifact-scoring evaluators, `data/simulation.py`, the never-written `sparse_calibration` and `real_flenqa_pir_qwen_scaled` scored experiments (paper numbers kept under `_paper_reported`), and the separate `context_scaling` experiment (folded into `main_biased_profile`).
+
 ## Deviations from Paper
 
 <!-- Do not edit this section unless you deviated from the paper's original setup.
@@ -76,3 +89,4 @@
 
 - The paper's main empirical tables use 7B-32B real LLMs on FLenQA-derived MonoRel and PIR MDQA instances. The real run uses Qwen2.5-1.5B-Instruct on a scaled PIR subset. `N=50`, `T=8`, 16 instances was attempted but unstable with this small local model, so the final run uses `N=20`, `T=8`, 32 instances with sparse calibrated positions and symmetric Beta smoothing while preserving the paper's permutation/citation/Bayesian-update procedure.
 - The controlled-detector experiments reproduce the paper's Section 4.5 setting rather than the main FLenQA table. The algorithm itself is unchanged: the simulator supplies citation observations according to the paper's TPR/FPR observation model, and the method performs the same GOLD PANNING assignment and Bayesian update steps.
+- Hardening: the controlled detector family is now anchored on the paper's calibrated real-model profiles (Fig. 6), with hidden draws per split, so absolute numbers sit near the paper's real-LLM regime rather than its Fig. 5 simulator. The method's calibration follows the paper's sparse K=11 grid with linear interpolation.

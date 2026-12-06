@@ -9,6 +9,10 @@
 #
 # Update the storage estimate below as you add downloads.
 #
+# The scored gym (simulated black-box detector, eval/train and eval/test) needs no
+# downloads. These two assets serve only the optional, unscored real-LLM
+# diagnostic (scripts/real_reproduce.sh).
+#
 # Estimated total download size: 3.0 GB
 # Estimated disk usage after extraction: 3.0 GB
 

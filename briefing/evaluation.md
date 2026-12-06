@@ -28,7 +28,7 @@ Reported but not weighted: `f1_at_8` (and `_n200`, `_n500`), `f1_at_4`; per-roun
 
 ## Reference points
 
-On the hidden split the reference approach (the paper's method) gets F1 0.89 at N=100 against the baseline's 0.76, reaches the baseline's 8-query quality after about 4.3 queries, keeps a smaller advantage under calibration mismatch, gains more over the baseline as N grows, and ties the baseline on flat detectors. Its F1 is about 0.78-0.81 under mismatch and at N=200/500, so there is substantial room above it.
+On the hidden split the reference approach (the paper's method) gets F1 0.89 at N=100 against the baseline's 0.74 (advantage +0.15), reaches the baseline's 8-query quality after about 4.3 queries, keeps an advantage of +0.11 under calibration mismatch, gains more over the baseline as N grows (+0.19 at N=200, +0.22 at N=500), and is within 0.004 of the baseline on flat detectors. Its F1 is about 0.81-0.83 under mismatch and at N=200/500, so there is substantial room above it.
 
 ## Optional real-LLM diagnostic (unscored)
 
