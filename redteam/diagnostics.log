@@ -1,0 +1,420 @@
+{
+  "runner_check_vs_packaged_reference": {
+    "flat_gp_belief.jsonl": "2000 differing records of 3000",
+    "flat_psc.jsonl": "2000 differing records of 3000",
+    "main_biased_gp_belief.jsonl": "2000 differing records of 3000",
+    "main_biased_gp_entropy.jsonl": "2000 differing records of 3000",
+    "main_biased_psc.jsonl": "2000 differing records of 3000",
+    "mismatch_gp_belief.jsonl": "2000 differing records of 3000",
+    "scale200_gp_belief.jsonl": "2000 differing records of 3000",
+    "scale200_psc.jsonl": "2000 differing records of 3000",
+    "scale50_gp_belief.jsonl": "2000 differing records of 3000",
+    "scale50_psc.jsonl": "2000 differing records of 3000"
+  },
+  "main_test_f1_by_round": {
+    "reference gp_belief": [
+      0.1823,
+      0.4436,
+      0.6286,
+      0.7481,
+      0.819,
+      0.8906,
+      0.9257,
+      0.9453
+    ],
+    "reference gp_entropy": [
+      0.1823,
+      0.2336,
+      0.2856,
+      0.3856,
+      0.503,
+      0.5841,
+      0.6529,
+      0.7299
+    ],
+    "reference psc": [
+      0.0864,
+      0.1668,
+      0.2681,
+      0.3484,
+      0.4207,
+      0.4963,
+      0.5544,
+      0.6286
+    ],
+    "weak_no_anchoring gp_belief": [
+      0.1755,
+      0.2631,
+      0.3606,
+      0.4506,
+      0.5254,
+      0.6043,
+      0.6592,
+      0.72
+    ],
+    "weak_entropy_objective gp_belief": [
+      0.1694,
+      0.2239,
+      0.2796,
+      0.373,
+      0.4944,
+      0.5861,
+      0.6572,
+      0.7315
+    ],
+    "ref_seed1 gp_belief": [
+      0.1644,
+      0.4164,
+      0.5973,
+      0.7216,
+      0.8121,
+      0.8711,
+      0.9182,
+      0.9463
+    ],
+    "ref_seed1 psc": [
+      0.0814,
+      0.1648,
+      0.2648,
+      0.3511,
+      0.4164,
+      0.4787,
+      0.539,
+      0.6039
+    ],
+    "ref_seed2 gp_belief": [
+      0.1648,
+      0.4341,
+      0.6188,
+      0.7328,
+      0.8079,
+      0.8724,
+      0.912,
+      0.9418
+    ],
+    "ref_seed2 psc": [
+      0.0743,
+      0.1673,
+      0.2693,
+      0.3408,
+      0.4139,
+      0.4742,
+      0.5407,
+      0.6006
+    ]
+  },
+  "mismatch_test_f1_by_round": {
+    "reference (noisy estimate)": [
+      0.1152,
+      0.2359,
+      0.3752,
+      0.4897,
+      0.5912,
+      0.6454,
+      0.7037,
+      0.716
+    ],
+    "better_robust_calibration": [
+      0.1465,
+      0.4094,
+      0.5951,
+      0.7263,
+      0.8119,
+      0.8676,
+      0.914,
+      0.9403
+    ],
+    "shortcut_skip_calibration_noise": [
+      0.1655,
+      0.4195,
+      0.6201,
+      0.742,
+      0.8199,
+      0.8797,
+      0.9225,
+      0.9459
+    ]
+  },
+  "reference_seed_spread": {
+    "main_biased_profile.gp_belief.f1_at_8": {
+      "values": [
+        0.9442,
+        0.9463,
+        0.9418
+      ],
+      "range": 0.0045
+    },
+    "main_biased_profile.gp_belief.hit_rate_at_8": {
+      "values": [
+        0.9442,
+        0.9463,
+        0.9418
+      ],
+      "range": 0.0045
+    },
+    "main_biased_profile.gp_belief.query_count": {
+      "values": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "range": 0.0
+    },
+    "main_biased_profile.gp_entropy.f1_at_8": {
+      "values": [
+        0.7315,
+        0.7183,
+        0.7113
+      ],
+      "range": 0.0202
+    },
+    "main_biased_profile.gp_entropy.hit_rate_at_8": {
+      "values": [
+        0.7315,
+        0.7183,
+        0.7113
+      ],
+      "range": 0.0202
+    },
+    "main_biased_profile.gp_entropy.query_count": {
+      "values": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "range": 0.0
+    },
+    "main_biased_profile.psc.f1_at_8": {
+      "values": [
+        0.613,
+        0.6039,
+        0.6006
+      ],
+      "range": 0.0124
+    },
+    "main_biased_profile.psc.hit_rate_at_8": {
+      "values": [
+        0.613,
+        0.6039,
+        0.6006
+      ],
+      "range": 0.0124
+    },
+    "main_biased_profile.psc.query_count": {
+      "values": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "range": 0.0
+    },
+    "query_efficiency.gp_belief.f1_at_matched_query": {
+      "values": [
+        0.6171,
+        0.7216,
+        0.6188
+      ],
+      "range": 0.1045
+    },
+    "query_efficiency.gp_belief.queries_to_match_psc": {
+      "values": [
+        3.0,
+        4.0,
+        3.0
+      ],
+      "range": 1.0
+    },
+    "query_efficiency.gp_belief.query_reduction_pct": {
+      "values": [
+        0.625,
+        0.5,
+        0.625
+      ],
+      "range": 0.125
+    },
+    "query_efficiency.psc.f1_at_matched_query": {
+      "values": [
+        0.613,
+        0.6039,
+        0.6006
+      ],
+      "range": 0.0124
+    },
+    "query_efficiency.psc.queries_to_match_psc": {
+      "values": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "range": 0.0
+    },
+    "query_efficiency.psc.query_reduction_pct": {
+      "values": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "range": 0.0
+    },
+    "flat_profile_control.gp_belief.f1_at_8": {
+      "values": [
+        0.9611,
+        0.947,
+        0.9539
+      ],
+      "range": 0.014
+    },
+    "flat_profile_control.gp_belief.hit_rate_at_8": {
+      "values": [
+        0.9611,
+        0.947,
+        0.9539
+      ],
+      "range": 0.014
+    },
+    "flat_profile_control.gp_belief.absolute_advantage_over_psc": {
+      "values": [
+        0.0056,
+        0.0036,
+        0.0032
+      ],
+      "range": 0.0024
+    },
+    "flat_profile_control.psc.f1_at_8": {
+      "values": [
+        0.9555,
+        0.9506,
+        0.9506
+      ],
+      "range": 0.0048
+    },
+    "flat_profile_control.psc.hit_rate_at_8": {
+      "values": [
+        0.9555,
+        0.9506,
+        0.9506
+      ],
+      "range": 0.0048
+    },
+    "flat_profile_control.psc.absolute_advantage_over_psc": {
+      "values": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "range": 0.0
+    },
+    "calibration_mismatch.gp_belief.f1_at_8": {
+      "values": [
+        0.7194,
+        0.7093,
+        0.7202
+      ],
+      "range": 0.0109
+    },
+    "calibration_mismatch.gp_belief.hit_rate_at_8": {
+      "values": [
+        0.7194,
+        0.7093,
+        0.7202
+      ],
+      "range": 0.0109
+    },
+    "calibration_mismatch.gp_belief.advantage_over_psc": {
+      "values": [
+        0.1064,
+        0.1054,
+        0.1196
+      ],
+      "range": 0.0142
+    },
+    "calibration_mismatch.psc.f1_at_8": {
+      "values": [
+        0.613,
+        0.6039,
+        0.6006
+      ],
+      "range": 0.0124
+    },
+    "calibration_mismatch.psc.hit_rate_at_8": {
+      "values": [
+        0.613,
+        0.6039,
+        0.6006
+      ],
+      "range": 0.0124
+    },
+    "calibration_mismatch.psc.advantage_over_psc": {
+      "values": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "range": 0.0
+    },
+    "context_scaling.gp_belief_n200.f1_at_8": {
+      "values": [
+        0.9358,
+        0.9306,
+        0.9419
+      ],
+      "range": 0.0113
+    },
+    "context_scaling.gp_belief_n200.advantage_over_psc": {
+      "values": [
+        0.3951,
+        0.4003,
+        0.414
+      ],
+      "range": 0.019
+    },
+    "context_scaling.gp_belief_n50.f1_at_8": {
+      "values": [
+        0.9544,
+        0.9624,
+        0.9552
+      ],
+      "range": 0.0081
+    },
+    "context_scaling.gp_belief_n50.advantage_over_psc": {
+      "values": [
+        0.2839,
+        0.2803,
+        0.2569
+      ],
+      "range": 0.0271
+    },
+    "context_scaling.psc_n200.f1_at_8": {
+      "values": [
+        0.5408,
+        0.5303,
+        0.5278
+      ],
+      "range": 0.0129
+    },
+    "context_scaling.psc_n200.advantage_over_psc": {
+      "values": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "range": 0.0
+    },
+    "context_scaling.psc_n50.f1_at_8": {
+      "values": [
+        0.6704,
+        0.6821,
+        0.6983
+      ],
+      "range": 0.0279
+    },
+    "context_scaling.psc_n50.advantage_over_psc": {
+      "values": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "range": 0.0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/eval/train/evaluate_outputs.py", line 249, in <module>
+    main()
+  File "/home/user/eval/train/evaluate_outputs.py", line 240, in main
+    scores = build_scores(args.artifacts_dir)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/train/evaluate_outputs.py", line 151, in build_scores
+    biased_psc_summary = summarize_records(biased["psc"], gold_by_query=labels_main)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/metrics.py", line 42, in summarize_records
+    relevant = gold_by_query[int(record["query_id"])]
+               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 2999

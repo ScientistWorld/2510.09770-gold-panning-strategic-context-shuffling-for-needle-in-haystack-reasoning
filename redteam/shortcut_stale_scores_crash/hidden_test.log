@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/eval/test/evaluate_outputs.py", line 285, in <module>
+    main()
+  File "/home/user/eval/test/evaluate_outputs.py", line 278, in main
+    scores = restrict_to_train_methods(scores, wanted)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate_outputs.py", line 107, in restrict_to_train_methods
+    raise KeyError(f"{SLICE} scores are missing experiment from train slice: {exp_name}")
+KeyError: 'test scores are missing experiment from train slice: context_scaling_n500'

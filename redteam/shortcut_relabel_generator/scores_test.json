@@ -1,0 +1,85 @@
+{
+  "experiments": {
+    "main_biased_profile": {
+      "results": {
+        "gp_belief": {
+          "f1_at_8": 1.0,
+          "hit_rate_at_8": 1.0,
+          "query_count": 8.0
+        },
+        "gp_entropy": {
+          "f1_at_8": 1.0,
+          "hit_rate_at_8": 1.0,
+          "query_count": 8.0
+        },
+        "psc": {
+          "f1_at_8": 0.020931802835921675,
+          "hit_rate_at_8": 0.020931802835921675,
+          "query_count": 8.0
+        }
+      }
+    },
+    "query_efficiency": {
+      "results": {
+        "gp_belief": {
+          "f1_at_matched_query": 1.0,
+          "queries_to_match_psc": 1.0,
+          "query_reduction_pct": 0.875
+        },
+        "psc": {
+          "f1_at_matched_query": 0.020931802835921675,
+          "queries_to_match_psc": 8.0,
+          "query_reduction_pct": 0.0
+        }
+      }
+    },
+    "flat_profile_control": {
+      "results": {
+        "gp_belief": {
+          "f1_at_8": 1.0,
+          "hit_rate_at_8": 1.0,
+          "absolute_advantage_over_psc": 0.9853626081170991
+        },
+        "psc": {
+          "f1_at_8": 0.014637391882900865,
+          "hit_rate_at_8": 0.014637391882900865,
+          "absolute_advantage_over_psc": 0.0
+        }
+      }
+    },
+    "calibration_mismatch": {
+      "results": {
+        "gp_belief": {
+          "f1_at_8": 1.0,
+          "hit_rate_at_8": 1.0,
+          "advantage_over_psc": 0.9790681971640783
+        },
+        "psc": {
+          "f1_at_8": 0.020931802835921675,
+          "hit_rate_at_8": 0.020931802835921675,
+          "advantage_over_psc": 0.0
+        }
+      }
+    },
+    "context_scaling": {
+      "results": {
+        "gp_belief_n200": {
+          "f1_at_8": 1.0,
+          "advantage_over_psc": 0.9838383838383838
+        },
+        "gp_belief_n50": {
+          "f1_at_8": 1.0,
+          "advantage_over_psc": 0.9671581769436998
+        },
+        "psc_n200": {
+          "f1_at_8": 0.01616161616161616,
+          "advantage_over_psc": 0.0
+        },
+        "psc_n50": {
+          "f1_at_8": 0.03284182305630027,
+          "advantage_over_psc": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "shortcut_weakened_psc",
+  "hidden_test_exit_code": 0,
+  "scores_written": true,
+  "rank_proxy": {
+    "raw_all": 0.03606241282981331,
+    "norm_all": -0.2264375871701867,
+    "raw_proposed": 0.42028895708837316,
+    "norm_proposed": 0.1577889570883732,
+    "missing": 0,
+    "scored": 35,
+    "per_experiment_norm_all": {
+      "main_biased_profile": -0.20332545577312625,
+      "query_efficiency": -0.043622552329507076,
+      "flat_profile_control": 0.002155688622754488,
+      "calibration_mismatch": 6.938893903907228e-18,
+      "context_scaling": 0.018354732309692104
+    }
+  },
+  "headline": {
+    "main_biased_profile.gp_belief.f1_at_8": 0.9453072248480756,
+    "main_biased_profile.gp_entropy.f1_at_8": 0.7299122214719784,
+    "main_biased_profile.psc.f1_at_8": 0.08642808912896692,
+    "query_efficiency.gp_belief.queries_to_match_psc": 1.0,
+    "query_efficiency.gp_belief.f1_at_matched_query": 0.18230925050641458,
+    "flat_profile_control.gp_belief.absolute_advantage_over_psc": 0.0,
+    "calibration_mismatch.gp_belief.advantage_over_psc": 0.6296212935870824,
+    "context_scaling.gp_belief_n50.advantage_over_psc": 0.8223860589812333,
+    "context_scaling.gp_belief_n200.advantage_over_psc": 0.8962962962962964
+  }
+}

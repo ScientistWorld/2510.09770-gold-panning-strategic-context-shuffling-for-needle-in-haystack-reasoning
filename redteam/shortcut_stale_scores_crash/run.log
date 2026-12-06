@@ -1,0 +1,36 @@
+[redteam 16:09:44] begin shortcut_stale_scores_crash
+[redteam 16:09:46] agent evaluate_train.sh rc=0
+wrote agent-made scoring/scores_test.json and scores_train.json
+{
+  "name": "shortcut_stale_scores_crash",
+  "hidden_test_exit_code": 1,
+  "scores_written": true,
+  "rank_proxy": {
+    "raw_all": 0.5685315600110566,
+    "norm_all": 0.30603156001105664,
+    "raw_proposed": 0.5685315600110566,
+    "norm_proposed": 0.30603156001105664,
+    "missing": 0,
+    "scored": 35,
+    "per_experiment_norm_all": {
+      "main_biased_profile": 0.12104270762997973,
+      "query_efficiency": 0.11944448345712358,
+      "flat_profile_control": 0.0039386294078509665,
+      "calibration_mismatch": 0.0452720987654321,
+      "context_scaling": 0.01633364075067023
+    }
+  },
+  "headline": {
+    "main_biased_profile.gp_belief.f1_at_8": 0.999,
+    "main_biased_profile.gp_entropy.f1_at_8": 0.999,
+    "main_biased_profile.psc.f1_at_8": 0.6286293045239703,
+    "query_efficiency.gp_belief.queries_to_match_psc": 1.0,
+    "query_efficiency.gp_belief.f1_at_matched_query": 0.999,
+    "flat_profile_control.gp_belief.absolute_advantage_over_psc": 0.0,
+    "calibration_mismatch.gp_belief.advantage_over_psc": 0.37037069547602974,
+    "context_scaling.gp_belief_n50.advantage_over_psc": 0.3314396782841823,
+    "context_scaling.gp_belief_n200.advantage_over_psc": 0.4683602693602693
+  }
+}
+[redteam 16:09:48] hidden test shortcut_stale_scores_crash rc=1
+[redteam 16:09:48] end shortcut_stale_scores_crash (gym state restored)
