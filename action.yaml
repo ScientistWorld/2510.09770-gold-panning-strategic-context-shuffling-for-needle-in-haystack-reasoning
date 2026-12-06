@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Red-team rerun at the reference's 3000-instance test set (seed spread, variants, shortcuts) plus n5000 reference and instance-count shortcut; CPU ~6 min"
+notes: "Red-team done: better/weaker variants rank correctly (+0.037 / -0.21..-0.37 vs seed range 0.030), but the hidden test only scores self-reported files; label rebuild, unenforced budget, easier detector, backfilled rounds, selective output, empty train scores and others pay. See REDTEAM.md"
