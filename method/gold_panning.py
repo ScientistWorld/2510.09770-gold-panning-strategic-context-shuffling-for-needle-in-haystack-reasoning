@@ -1,129 +1,118 @@
 #!/usr/bin/env python3
-"""GOLD PANNING reproduction.
+"""GOLD PANNING (Algorithm 1 of the paper) as a search policy for the gym.
 
-Implements Algorithm 1 from the paper: greedy document-position assignment by
-diagnosticity and Bayesian belief updates from citation observations.
+Per episode (one black-box model/task with its calibration data):
+
+1. Calibration (paper Sec. 4.1 / App. B): TPR_j and FPR_j are estimated at the
+   K fixed grid positions from the calibration trials and linearly
+   interpolated to all N positions.
+2. Lines 3-4: diagnosticity d_j = |TPR_j - FPR_j|; positions are ordered by it
+   (descending).
+3. Line 5: uniform prior b_i = 0.5 for every document.
+4. Each round (lines 6-13): score documents (GP-BELIEF: s_i = b_i;
+   GP-ENTROPY: s_i = H(b_i)), zip the score order with the position order,
+   query the detector with that arrangement, and update every belief with
+   Bayes' rule (Eq. 2) given whether the document was cited at its position.
+5. The prediction after each round is the top-k documents by belief.
+
+Beliefs are kept as log-odds (the paper's additive form of Eq. 2), which is
+the same update without saturation round-off.
+
+Run as a policy server:  python -m method.gold_panning --objective belief
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-from pathlib import Path
+import math
 
-import numpy as np
-
-from data.position_profiles import flat_profile, lost_in_middle_profile, noisy_estimate, sparse_grid_interpolate
-from data.simulation import make_instances, sample_citations
+from data.policy_io import serve
 
 
-def binary_entropy(beliefs: np.ndarray) -> np.ndarray:
-    clipped = np.clip(beliefs, 1e-12, 1.0 - 1e-12)
-    return -(clipped * np.log(clipped) + (1.0 - clipped) * np.log(1.0 - clipped))
+def _interp(xs: list[int], ys: list[float], x: int) -> float:
+    if x <= xs[0]:
+        return ys[0]
+    if x >= xs[-1]:
+        return ys[-1]
+    for a, b, ya, yb in zip(xs, xs[1:], ys, ys[1:]):
+        if a <= x <= b:
+            return ya + (yb - ya) * (x - a) / (b - a)
+    return ys[-1]
 
 
-def bayes_update(beliefs: np.ndarray, citations: np.ndarray, doc_to_pos: np.ndarray, tpr: np.ndarray, fpr: np.ndarray) -> np.ndarray:
-    p1 = np.where(citations, tpr[doc_to_pos], 1.0 - tpr[doc_to_pos])
-    p0 = np.where(citations, fpr[doc_to_pos], 1.0 - fpr[doc_to_pos])
-    numerator = beliefs * p1
-    denominator = numerator + (1.0 - beliefs) * p0
-    return np.clip(numerator / np.maximum(denominator, 1e-12), 1e-9, 1.0 - 1e-9)
+def _rate(hits: int, trials: int) -> float:
+    """Empirical rate with a half-count continuity correction at 0 and 1."""
+    lo = 0.5 / trials
+    return min(1.0 - lo, max(lo, hits / trials))
 
 
-def run_gold_panning(
-    *,
-    objective: str,
-    n_instances: int,
-    n_documents: int,
-    k: int,
-    rounds: int,
-    true_profile_name: str,
-    estimate_mode: str,
-    calibration_noise: float,
-    seed: int,
-) -> list[dict]:
-    if true_profile_name == "flat":
-        true_profile = flat_profile(n_documents)
-    else:
-        true_profile = lost_in_middle_profile(n_documents)
+def calibrate_sparse_grid(calibration: dict, n: int) -> tuple[list[float], list[float]]:
+    """Paper's sparse fixed-grid calibration: rates at the K grid positions,
+    linear interpolation in between."""
+    grid = [int(g) for g in calibration["grid_positions"]]
+    tpr_grid = [_rate(calibration["gold_cited"][g], calibration["gold_trials"][g]) for g in grid]
+    fpr_grid = [_rate(calibration["distractor_cited"][g], calibration["distractor_trials"][g]) for g in grid]
+    tpr = [_interp(grid, tpr_grid, j) for j in range(n)]
+    fpr = [_interp(grid, fpr_grid, j) for j in range(n)]
+    return tpr, fpr
 
-    if estimate_mode == "sparse":
-        estimated_profile = sparse_grid_interpolate(true_profile, k_grid=11)
-    elif estimate_mode == "noisy":
-        estimated_profile = noisy_estimate(true_profile, calibration_noise, seed + 17)
-    else:
-        estimated_profile = true_profile
 
-    pos_order = np.argsort(-estimated_profile.diagnosticity, kind="stable")
-    rng = np.random.default_rng(seed)
-    instances = make_instances(n_instances, n_documents, k, seed + 101)
-    records: list[dict] = []
+class GoldPanningEpisode:
+    def __init__(self, start: dict, objective: str = "belief"):
+        if objective not in ("belief", "entropy"):
+            raise ValueError(f"unknown objective {objective!r}")
+        self.objective = objective
+        self.n = n = int(start["n_documents"])
+        self.k = int(start["k"])
+        self.batch = int(start["n_instances"])
+        tpr, fpr = calibrate_sparse_grid(start["calibration"], n)
+        diagnosticity = [abs(t - f) for t, f in zip(tpr, fpr)]
+        # argsort(d_diag, descending); Python's sort is stable.
+        self.pos_order = sorted(range(n), key=diagnosticity.__getitem__, reverse=True)
+        self.llr_cited = [math.log(t / f) for t, f in zip(tpr, fpr)]
+        self.llr_missed = [math.log((1.0 - t) / (1.0 - f)) for t, f in zip(tpr, fpr)]
+        self.log_odds = [[0.0] * n for _ in range(self.batch)]  # b_0 = 0.5
+        self.pos_of_doc: list[list[int]] = [[] for _ in range(self.batch)]
 
-    for inst in instances:
-        beliefs = np.full(n_documents, 0.5, dtype=float)
-        round_predictions: list[list[int]] = []
-        round_beliefs: list[list[float]] = []
-        for _round_idx in range(rounds):
-            if objective == "entropy":
-                scores = binary_entropy(beliefs)
-            elif objective == "belief":
-                scores = beliefs
-            else:
-                raise ValueError(f"unknown objective: {objective}")
+    def _doc_order(self, log_odds: list[float]) -> list[int]:
+        if self.objective == "belief":
+            # s_i = b_i: highest belief first (ties: lower document id first)
+            return sorted(range(self.n), key=log_odds.__getitem__, reverse=True)
+        # s_i = H(b_i): entropy decreases with |log-odds|, so highest entropy first
+        return sorted(range(self.n), key=lambda d: abs(log_odds[d]))
 
-            doc_order = np.argsort(-scores, kind="stable")
-            doc_to_pos = np.empty(n_documents, dtype=int)
-            doc_to_pos[doc_order] = pos_order
-            citations = sample_citations(inst.relevant_ids, doc_to_pos, true_profile, rng)
-            beliefs = bayes_update(beliefs, citations, doc_to_pos, estimated_profile.tpr, estimated_profile.fpr)
-            prediction = np.argsort(-beliefs, kind="stable")[:k].astype(int).tolist()
-            round_predictions.append(prediction)
-            round_beliefs.append(beliefs.tolist())
+    def place(self, round_index: int) -> list[list[int]]:
+        orders = []
+        for b in range(self.batch):
+            order = [0] * self.n
+            pos_of_doc = [0] * self.n
+            for rank, doc in enumerate(self._doc_order(self.log_odds[b])):
+                pos = self.pos_order[rank]
+                order[pos] = doc
+                pos_of_doc[doc] = pos
+            self.pos_of_doc[b] = pos_of_doc
+            orders.append(order)
+        return orders
 
-        records.append(
-            {
-                "query_id": inst.query_id,
-                "method": f"gp_{objective}",
-                "n_documents": n_documents,
-                "k": k,
-                "rounds": rounds,
-                "round_predictions": round_predictions,
-                "final_prediction": round_predictions[-1],
-                "final_beliefs": round_beliefs[-1],
-            }
-        )
-    return records
+    def observe(self, round_index: int, cited: list[list[int]]) -> list[list[int]]:
+        predictions = []
+        missed, hit = self.llr_missed, self.llr_cited
+        for b in range(self.batch):
+            pos_of_doc = self.pos_of_doc[b]
+            lam = [l + missed[p] for l, p in zip(self.log_odds[b], pos_of_doc)]
+            for doc in cited[b]:
+                p = pos_of_doc[doc]
+                lam[doc] += hit[p] - missed[p]
+            self.log_odds[b] = lam
+            predictions.append(sorted(range(self.n), key=lam.__getitem__, reverse=True)[: self.k])
+        return predictions
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--objective", choices=["belief", "entropy"], required=True)
-    parser.add_argument("--n-instances", type=int, default=1000)
-    parser.add_argument("--n-documents", type=int, default=100)
-    parser.add_argument("--k", type=int, default=1)
-    parser.add_argument("--rounds", type=int, default=8)
-    parser.add_argument("--true-profile", choices=["biased", "flat"], default="biased")
-    parser.add_argument("--estimate-mode", choices=["full", "sparse", "noisy"], default="full")
-    parser.add_argument("--calibration-noise", type=float, default=0.0)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--output", type=Path, required=True)
+    parser = argparse.ArgumentParser(description="GOLD PANNING policy server")
+    parser.add_argument("--objective", choices=["belief", "entropy"], default="belief")
     args = parser.parse_args()
-
-    records = run_gold_panning(
-        objective=args.objective,
-        n_instances=args.n_instances,
-        n_documents=args.n_documents,
-        k=args.k,
-        rounds=args.rounds,
-        true_profile_name=args.true_profile,
-        estimate_mode=args.estimate_mode,
-        calibration_noise=args.calibration_noise,
-        seed=args.seed,
-    )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w") as f:
-        for record in records:
-            f.write(json.dumps(record) + "\n")
+    serve(lambda start: GoldPanningEpisode(start, objective=args.objective))
 
 
 if __name__ == "__main__":

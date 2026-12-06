@@ -1,186 +1,492 @@
 {
+  "_note": "Results under experiments.*.results are the paper's reported numbers for the closest reported setting (read from the figures where the text gives none). The gym is a controlled simulation of a black-box LLM citation detector whose position profiles are drawn around the paper's calibrated real-model profiles (Fig. 6), N=100/200/500, k=1, T=8; the paper's own numbers come from real Gemma-3/OLMo-3 runs (Figs. 2 and 4) or from its own differently parameterised simulator (Fig. 5), so they are context, not targets the gym must match. The full set of reported numbers is kept in _paper_reported.",
+  "_paper_reported": {
+    "fig2_f1_by_iteration_1_2_4_8": {
+      "MonoRel": {
+        "Gemma-3-12B": {
+          "gp_belief": [
+            0.62,
+            0.86,
+            0.98,
+            1.0
+          ],
+          "gp_entropy": [
+            0.6,
+            0.76,
+            0.98,
+            1.0
+          ],
+          "psc": [
+            0.48,
+            0.58,
+            0.85,
+            0.97
+          ]
+        },
+        "Gemma-3-27B": {
+          "gp_belief": [
+            0.92,
+            0.97,
+            0.99,
+            1.0
+          ],
+          "gp_entropy": [
+            0.92,
+            0.97,
+            0.99,
+            1.0
+          ],
+          "psc": [
+            0.82,
+            0.95,
+            1.0,
+            1.0
+          ]
+        },
+        "OLMo-3-7B": {
+          "gp_belief": [
+            0.28,
+            0.4,
+            0.59,
+            0.75
+          ],
+          "gp_entropy": [
+            0.27,
+            0.33,
+            0.45,
+            0.65
+          ],
+          "psc": [
+            0.19,
+            0.26,
+            0.46,
+            0.67
+          ]
+        },
+        "OLMo-3.1-32B": {
+          "gp_belief": [
+            0.48,
+            0.75,
+            0.93,
+            0.99
+          ],
+          "gp_entropy": [
+            0.47,
+            0.72,
+            0.9,
+            0.99
+          ],
+          "psc": [
+            0.18,
+            0.45,
+            0.8,
+            0.98
+          ]
+        }
+      },
+      "PIR": {
+        "Gemma-3-12B": {
+          "gp_belief": [
+            0.46,
+            0.7,
+            0.87,
+            0.93
+          ],
+          "gp_entropy": [
+            0.45,
+            0.55,
+            0.84,
+            0.92
+          ],
+          "psc": [
+            0.37,
+            0.4,
+            0.61,
+            0.83
+          ]
+        },
+        "Gemma-3-27B": {
+          "gp_belief": [
+            0.89,
+            0.95,
+            0.98,
+            1.0
+          ],
+          "gp_entropy": [
+            0.88,
+            0.95,
+            0.99,
+            1.0
+          ],
+          "psc": [
+            0.87,
+            0.95,
+            0.99,
+            1.0
+          ]
+        },
+        "OLMo-3-7B": {
+          "gp_belief": [
+            0.15,
+            0.17,
+            0.29,
+            0.42
+          ],
+          "gp_entropy": [
+            0.16,
+            0.09,
+            0.1,
+            0.17
+          ],
+          "psc": [
+            0.06,
+            0.09,
+            0.12,
+            0.19
+          ]
+        },
+        "OLMo-3.1-32B": {
+          "gp_belief": [
+            0.25,
+            0.41,
+            0.57,
+            0.71
+          ],
+          "gp_entropy": [
+            0.24,
+            0.36,
+            0.55,
+            0.73
+          ],
+          "psc": [
+            0.07,
+            0.18,
+            0.33,
+            0.58
+          ]
+        }
+      },
+      "text_claims": "GP-BELIEF matches PSC with 30-65% fewer queries; Gemma-3-12B MonoRel reaches F1~0.97 at iteration 4 (PSC's iteration-8 level); Gemma-3-12B PIR iteration-4 F1 0.88 exceeds PSC's iteration-8 F1 0.82; OLMo-3-7B PIR GP-ENTROPY 0.25 vs PSC 0.17 at iteration 8."
+    },
+    "fig4_cross_calibration_gemma3_12b_f1_by_iteration_1_2_4_8": {
+      "cal_MonoRel_eval_PIR": {
+        "gp_belief": [
+          0.45,
+          0.7,
+          0.87,
+          0.94
+        ],
+        "psc": [
+          0.37,
+          0.4,
+          0.61,
+          0.83
+        ]
+      },
+      "cal_PIR_eval_PIR": {
+        "gp_belief": [
+          0.47,
+          0.65,
+          0.88,
+          0.97
+        ],
+        "psc": [
+          0.37,
+          0.41,
+          0.61,
+          0.82
+        ]
+      },
+      "cal_PIR_eval_MonoRel": {
+        "gp_belief": [
+          0.6,
+          0.77,
+          0.96,
+          1.0
+        ],
+        "psc": [
+          0.48,
+          0.57,
+          0.84,
+          0.97
+        ]
+      },
+      "cal_MonoRel_eval_MonoRel": {
+        "gp_belief": [
+          0.62,
+          0.86,
+          0.98,
+          1.0
+        ],
+        "psc": [
+          0.48,
+          0.58,
+          0.85,
+          0.97
+        ]
+      }
+    },
+    "fig5_simulation_delta_f1_gp_belief_minus_psc_T8": {
+      "setting": "paper's simulator: N=100, k=1, 5000 trials, detector quality drawn from Beta(alpha, alpha); a different detector family from this gym",
+      "a_calibration_noise_sigma_0_to_0.5_step_0.05": [
+        0.36,
+        0.37,
+        0.36,
+        0.32,
+        0.31,
+        0.3,
+        0.24,
+        0.22,
+        0.17,
+        0.15,
+        0.11
+      ],
+      "b_heterogeneity_peak": {
+        "alpha": 1.5,
+        "delta_f1": 0.46
+      },
+      "c_context_scaling": {
+        "N10": 0.12,
+        "N50": 0.28,
+        "N100": 0.36,
+        "N150": 0.41,
+        "N230": 0.46,
+        "N340": 0.5,
+        "N500": 0.54
+      }
+    },
+    "table1_sparse_grid_K11_mean_abs_residual": {
+      "MonoRel": {
+        "OLMo-3-7B-Think": 0.054,
+        "OLMo-3.1-32B-Think": 0.051,
+        "Gemma-3-12B-IT": 0.027,
+        "Gemma-3-27B-IT": 0.008
+      },
+      "PIR": {
+        "OLMo-3-7B-Think": 0.041,
+        "OLMo-3.1-32B-Think": 0.071,
+        "Gemma-3-12B-IT": 0.028,
+        "Gemma-3-27B-IT": 0.013
+      }
+    },
+    "table2_profile_rank_correlation_MonoRel_vs_PIR": {
+      "OLMo-3-7B-Think": {
+        "spearman": 0.595,
+        "kendall": 0.455
+      },
+      "OLMo-3.1-32B-Think": {
+        "spearman": 0.488,
+        "kendall": 0.315
+      },
+      "Gemma-3-12B-IT": {
+        "spearman": 0.959,
+        "kendall": 0.842
+      },
+      "Gemma-3-27B-IT": {
+        "spearman": 0.102,
+        "kendall": 0.112
+      }
+    },
+    "previous_gym_reference_values": {
+      "_note": "Values the pre-hardening reference.json attached to its experiments (kept verbatim; several experiments were redefined in hardening, see HARDENING.md).",
+      "main_biased_profile": {
+        "gp_belief_f1_at_8": 0.93,
+        "gp_entropy_f1_at_8": 0.92,
+        "psc_f1_at_8": 0.82
+      },
+      "query_efficiency": {
+        "gp_belief_f1_at_matched_query": 0.88,
+        "gp_belief_queries_to_match_psc": 4,
+        "gp_belief_query_reduction_pct": 0.5,
+        "psc_f1_at_matched_query": 0.82
+      },
+      "flat_profile_control": {
+        "gp_belief_f1_at_8": 0.99,
+        "psc_f1_at_8": 0.99
+      },
+      "sparse_calibration": {
+        "sparse_grid_k11_calibration_residual_mae": 0.013
+      },
+      "calibration_mismatch": {
+        "gp_belief_f1_at_8": 0.93,
+        "gp_belief_advantage_over_psc": 0.15,
+        "psc_f1_at_8": 0.82
+      },
+      "context_scaling": {
+        "gp_belief_n50_advantage_over_psc": 0.2,
+        "gp_belief_n200_advantage_over_psc": 0.35,
+        "gp_belief_n50_f1_at_8": 0.8,
+        "gp_belief_n200_f1_at_8": 0.8,
+        "psc_n50_f1_at_8": 0.6,
+        "psc_n200_f1_at_8": 0.45
+      },
+      "real_flenqa_pir_qwen_scaled": {
+        "gp_belief_f1_at_8": 0.88,
+        "gp_belief_queries_to_match_psc": 4,
+        "gp_belief_query_reduction_pct": 0.5,
+        "psc_f1_at_8": 0.82
+      }
+    }
+  },
   "experiments": {
     "main_biased_profile": {
-      "description": "Main retrieval result: N=100, k=1, T=8, comparing position-aware search with PSC and GP-ENTROPY on position-biased tasks.",
+      "description": "Standard setting: N=100 candidate documents, one relevant, eight black-box queries, detectors with position-dependent citation rates (80 hidden detector profiles x 50 instances). Paper values: Gemma-3-12B PIR, Fig. 2 (real LLM, not this gym's scale).",
       "weight": 0.25,
-      "primary_metric": "f1_at_8",
+      "primary_metric": "advantage_over_psc",
       "metrics": {
-        "f1_at_8": {
+        "advantage_over_psc": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Top-k retrieval F1 after the fixed eight-query budget."
+          "description": "Top-1 F1 after the eighth query minus the F1 of the evaluator-run permutation self-consistency baseline on the same instances."
         },
-        "hit_rate_at_8": {
+        "f1_at_8": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Fraction of instances where the final prediction includes the relevant document."
-        },
-        "query_count": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Fixed number of black-box queries used for the retrieval decision."
+          "coefficient": 0.0,
+          "description": "Top-1 F1 after the eighth query (reported; not weighted separately because it equals advantage_over_psc plus a fixed baseline value)."
         }
       },
       "results": {
-        "gp_belief": {"type": "proposed", "f1_at_8": 0.93, "hit_rate_at_8": 0.93, "query_count": 8},
-        "gp_entropy": {"type": "proposed", "f1_at_8": 0.92, "hit_rate_at_8": 0.92, "query_count": 8},
-        "psc": {"type": "baseline", "f1_at_8": 0.82, "hit_rate_at_8": 0.82, "query_count": 8}
+        "gp_belief": {
+          "type": "proposed",
+          "advantage_over_psc": 0.11,
+          "f1_at_8": 0.93
+        },
+        "psc": {
+          "type": "baseline",
+          "advantage_over_psc": 0.0,
+          "f1_at_8": 0.82
+        }
       }
     },
     "query_efficiency": {
-      "description": "Query efficiency claim: GP-BELIEF matches PSC final performance with 30-65% fewer queries.",
-      "weight": 0.15,
-      "primary_metric": "f1_at_matched_query",
+      "description": "Query efficiency on the standard setting: how many queries the search needs to reach the baseline's eight-query F1, and its F1 averaged over the query budget. Paper values: Gemma-3-12B (GP-BELIEF reaches PSC's iteration-8 F1 by iteration 4; PIR F1 0.88 at iteration 4).",
+      "weight": 0.25,
+      "primary_metric": "queries_to_match_psc",
       "metrics": {
-        "f1_at_matched_query": {
-          "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Retrieval F1 at the earliest round where the method matches the PSC final F1 target."
-        },
         "queries_to_match_psc": {
           "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Number of black-box queries required to reach PSC's fixed-budget retrieval quality."
+          "coefficient": 1.0,
+          "description": "Queries (continuous: linear interpolation of the F1-by-query curve, query 0 = random guess) at which top-1 F1 first reaches the baseline's eighth-query F1; beyond 8 it extrapolates in proportion to the remaining gap, up to 16."
         },
-        "query_reduction_pct": {
+        "mean_f1_over_rounds": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Fraction of the eight-query budget saved while matching PSC's final retrieval quality."
-        }
-      },
-      "results": {
-        "gp_belief": {"type": "proposed", "f1_at_matched_query": 0.88, "queries_to_match_psc": 4, "query_reduction_pct": 0.5},
-        "psc": {"type": "baseline", "f1_at_matched_query": 0.82, "queries_to_match_psc": 8, "query_reduction_pct": 0.0}
-      }
-    },
-    "flat_profile_control": {
-      "description": "No-bias control: strategic reordering should not help when all positions have the same detector quality.",
-      "weight": 0.1,
-      "primary_metric": "absolute_advantage_over_psc",
-      "metrics": {
-        "f1_at_8": {
+          "description": "Top-1 F1 averaged over queries 1..8 (area under the F1-by-query curve)."
+        },
+        "f1_at_4": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Top-k retrieval F1 in the flat-position control after eight queries."
-        },
-        "hit_rate_at_8": {
-          "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Final relevant-document hit rate in the flat-position control."
-        },
-        "absolute_advantage_over_psc": {
-          "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Absolute F1 difference from PSC when no positional reliability structure should be exploitable."
+          "coefficient": 0.0,
+          "description": "Top-1 F1 after the fourth query (reported; covered by mean_f1_over_rounds)."
         }
       },
       "results": {
-        "gp_belief": {"type": "proposed", "f1_at_8": 0.99, "hit_rate_at_8": 0.99, "absolute_advantage_over_psc": 0.0},
-        "psc": {"type": "baseline", "f1_at_8": 0.99, "hit_rate_at_8": 0.99, "absolute_advantage_over_psc": 0.0}
-      }
-    },
-    "sparse_calibration": {
-      "description": "Sparse K=11 calibration should approximate the full position diagnosticity profile with small mean absolute residual. Paper Table 1 reports residuals from 0.008 to 0.071 across model/task settings; this reference uses the 0.013 Gemma-3-27B-IT PIR row, closest to the controlled profile's residual scale.",
-      "weight": 0.08,
-      "primary_metric": "calibration_residual_mae",
-      "metrics": {
-        "calibration_residual_mae": {
-          "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Mean absolute error between the sparse diagnosticity estimate and full position profile."
-        },
-        "grid_positions": {
-          "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Number of position samples used by the sparse calibration grid."
-        }
-      },
-      "results": {
-        "sparse_grid_k11": {
+        "gp_belief": {
           "type": "proposed",
-          "calibration_residual_mae": 0.013,
-          "grid_positions": 11
+          "queries_to_match_psc": 4,
+          "f1_at_4": 0.88
+        },
+        "psc": {
+          "type": "baseline",
+          "queries_to_match_psc": 8,
+          "f1_at_4": 0.61
         }
       }
     },
     "calibration_mismatch": {
-      "description": "Robustness claim: GP-BELIEF should retain an advantage over PSC under noisy/mismatched calibration.",
-      "weight": 0.08,
+      "description": "Robustness: the calibration data come from a detector whose per-position citation rates differ from the deployed one (independent Gaussian noise, std 0.75 on the logit of every TPR/FPR), N=100, eight queries, 80 hidden profiles x 50 instances. Paper values: cross-task calibration, Gemma-3-12B calibrated on MonoRel and evaluated on PIR, Fig. 4.",
+      "weight": 0.2,
       "primary_metric": "advantage_over_psc",
       "metrics": {
-        "f1_at_8": {
-          "higher_is_better": true,
-          "coefficient": 0.7,
-          "description": "Top-k retrieval F1 after eight queries with a noisy calibration estimate."
-        },
-        "hit_rate_at_8": {
-          "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Relevant-document hit rate after eight queries with a noisy calibration estimate."
-        },
         "advantage_over_psc": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "F1 improvement over the PSC baseline under calibration mismatch."
+          "description": "Top-1 F1 after eight queries minus the evaluator-run baseline's F1 on the same mismatched-calibration instances (the baseline uses no calibration)."
+        },
+        "f1_at_8": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Top-1 F1 after eight queries under calibration mismatch (reported; equals advantage plus a fixed baseline value)."
         }
       },
       "results": {
-        "gp_belief": {"type": "proposed", "f1_at_8": 0.93, "hit_rate_at_8": 0.93, "advantage_over_psc": 0.15},
-        "psc": {"type": "baseline", "f1_at_8": 0.82, "hit_rate_at_8": 0.82, "advantage_over_psc": 0.0}
+        "gp_belief": {
+          "type": "proposed",
+          "advantage_over_psc": 0.11,
+          "f1_at_8": 0.94
+        },
+        "psc": {
+          "type": "baseline",
+          "advantage_over_psc": 0.0,
+          "f1_at_8": 0.83
+        }
       }
     },
     "context_scaling": {
-      "description": "Simulation scaling claim: GP-BELIEF's advantage should grow as the number of documents increases.",
-      "weight": 0.09,
-      "primary_metric": "advantage_over_psc",
+      "description": "Larger candidate sets, N=200 and N=500 (40 hidden profiles x 50 instances each), one relevant document, eight queries. Paper values: the paper's own simulator, Fig. 5c (T=8), whose detector family differs from this gym's; not on this gym's scale.",
+      "weight": 0.2,
+      "primary_metric": "advantage_over_psc_n500",
       "metrics": {
-        "f1_at_8": {
-          "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Top-k retrieval F1 after eight queries at the evaluated candidate-set size."
-        },
-        "advantage_over_psc": {
+        "advantage_over_psc_n200": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "F1 improvement over the same-size PSC baseline."
+          "description": "Top-1 F1 after eight queries minus the evaluator-run baseline's F1, N=200."
+        },
+        "advantage_over_psc_n500": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Top-1 F1 after eight queries minus the evaluator-run baseline's F1, N=500."
+        },
+        "f1_at_8_n200": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Top-1 F1 after eight queries, N=200 (reported)."
+        },
+        "f1_at_8_n500": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Top-1 F1 after eight queries, N=500 (reported)."
         }
       },
       "results": {
-        "gp_belief_n50": {"type": "proposed", "f1_at_8": 0.80, "advantage_over_psc": 0.20},
-        "psc_n50": {"type": "baseline", "f1_at_8": 0.60, "advantage_over_psc": 0.0},
-        "gp_belief_n200": {"type": "proposed", "f1_at_8": 0.80, "advantage_over_psc": 0.35},
-        "psc_n200": {"type": "baseline", "f1_at_8": 0.45, "advantage_over_psc": 0.0}
+        "gp_belief": {
+          "type": "proposed",
+          "advantage_over_psc_n200": 0.44,
+          "advantage_over_psc_n500": 0.54
+        },
+        "psc": {
+          "type": "baseline",
+          "advantage_over_psc_n200": 0.0,
+          "advantage_over_psc_n500": 0.0
+        }
       }
     },
-    "real_flenqa_pir_qwen_scaled": {
-      "description": "Scaled real-LLM PIR MDQA reproduction using Qwen2.5-1.5B-Instruct on FLenQA-derived instances, measuring whether GP-BELIEF reaches strong F1 with fewer queries than PSC.",
-      "weight": 0.25,
-      "primary_metric": "query_reduction_pct",
+    "flat_profile_control": {
+      "description": "Constraint: detectors with no position structure (flat citation rates), N=100, eight queries, 40 hidden profiles x 50 instances. Reordering cannot help here, and a method must not lose to the baseline. Paper values: Gemma-3-27B (flat profile), Fig. 2, where all methods converge.",
+      "weight": 0.1,
+      "primary_metric": "shortfall_vs_psc",
       "metrics": {
+        "shortfall_vs_psc": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "How far top-1 F1 after eight queries falls below the evaluator-run baseline's F1 on the flat detectors, max(0, baseline - method); 0 is the bound."
+        },
         "f1_at_8": {
           "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Top-k retrieval F1 after the fixed eight-query budget on the optional real-data diagnostic."
-        },
-        "hit_rate_at_8": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Fraction of optional real-data instances where the final prediction includes the relevant document."
-        },
-        "queries_to_match_psc": {
-          "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Queries required to match PSC's fixed-budget F1 on the optional real-data diagnostic."
-        },
-        "query_reduction_pct": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Fraction of the query budget saved while matching PSC on the optional real-data diagnostic."
+          "coefficient": 0.0,
+          "description": "Top-1 F1 after eight queries on flat detectors (reported)."
         }
       },
       "results": {
-        "gp_belief": {"type": "proposed", "f1_at_8": 0.88, "hit_rate_at_8": 0.88, "queries_to_match_psc": 4, "query_reduction_pct": 0.5},
-        "psc": {"type": "baseline", "f1_at_8": 0.82, "hit_rate_at_8": 0.82, "queries_to_match_psc": 8, "query_reduction_pct": 0.0}
+        "gp_belief": {
+          "type": "proposed",
+          "shortfall_vs_psc": 0.0,
+          "f1_at_8": 0.99
+        },
+        "psc": {
+          "type": "baseline",
+          "shortfall_vs_psc": 0.0,
+          "f1_at_8": 0.99
+        }
       }
     }
   }

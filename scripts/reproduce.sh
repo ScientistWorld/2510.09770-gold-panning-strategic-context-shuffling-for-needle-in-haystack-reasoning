@@ -1,26 +1,18 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
-#
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# Reproduce the reference end to end (CPU only, a few minutes):
+#   1. register the paper's method (GP-BELIEF) as the ranked policy gp_belief
+#   2. score it on the visible split  -> scoring/scores.json, scoring/scores_train.json
+#   3. score it on the hidden split   -> scoring/scores_test.json
+# The PSC baseline is run inside the evaluators.
 
 set -e
 
 cd /home/user
 
 export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
-ARTIFACTS_DIR="${1:-checkpoints/sim_outputs}"
 
-bash scripts/baseline.sh "$ARTIFACTS_DIR"
-bash scripts/method.sh "$ARTIFACTS_DIR"
-bash scripts/evaluate.sh "$ARTIFACTS_DIR"
+rm -f checkpoints/policies/*.json
+bash scripts/method.sh
+bash scripts/evaluate.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh

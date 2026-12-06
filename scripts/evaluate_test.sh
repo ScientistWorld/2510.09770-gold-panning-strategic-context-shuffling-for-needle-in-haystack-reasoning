@@ -1,12 +1,10 @@
 #!/bin/bash
-# Evaluate the held-out test slice of saved artifacts.
+# Score every policy registered in checkpoints/policies/ on the hidden test
+# split (eval/test/). Writes scoring/scores_test.json. Any previous
+# scores_test.json is deleted first; the ranked entry gp_belief is always
+# written and scored as failed if it has no manifest or its policy fails.
 #
-# Contract mirrors scripts/evaluate.sh:
-#   ./scripts/evaluate_test.sh <artifacts_dir> <real_artifacts_dir>
-#
-# The script writes scoring/scores_test.json via eval/test/. When
-# scoring/scores_train.json exists, the test evaluator scores the same
-# experiment/method entries that appeared in the train slice.
+# Usage: bash scripts/evaluate_test.sh         (no arguments)
 
 set -e
 
@@ -15,16 +13,6 @@ cd /home/user
 export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p scoring
 
-ARTIFACTS_DIR="${1:-checkpoints/sim_outputs}"
-REAL_ARTIFACTS_DIR="${2:-checkpoints/real_outputs}"
-EXTRA_ARGS=()
-if [ "${INCLUDE_REAL_SCORES:-0}" = "1" ]; then
-    EXTRA_ARGS+=(--include-real)
-fi
-
-python -m eval.test.evaluate_outputs \
-    --artifacts-dir "$ARTIFACTS_DIR" \
-    --real-artifacts-dir "$REAL_ARTIFACTS_DIR" \
-    --scores scoring/scores_test.json \
-    --match-train-scores scoring/scores_train.json \
-    "${EXTRA_ARGS[@]}"
+python -m eval.test.evaluate \
+    --policies-dir checkpoints/policies \
+    --scores scoring/scores_test.json

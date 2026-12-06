@@ -1,25 +1,24 @@
 #!/bin/bash
-# Run the paper's proposed method.
+# Register the paper's method (GOLD PANNING, GP-BELIEF) as a search policy.
 #
-# This script trains/runs the paper's method using code in method/.
+# The evaluators run every policy registered in checkpoints/policies/ through
+# the query loop themselves; registering = writing a manifest that names the
+# command which starts the policy server (see data/policy_io.py).
 #
 # Usage:
-#   bash scripts/method.sh
+#   bash scripts/method.sh            # registers the ranked entry gp_belief
+#   OBJECTIVE=entropy NAME=gp_entropy bash scripts/method.sh   # paper's ablation
 
 set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
-OUT_DIR="${1:-checkpoints/sim_outputs}"
-N_INSTANCES="${N_INSTANCES:-5000}"
-ROUNDS="${ROUNDS:-8}"
+POLICIES_DIR="${POLICIES_DIR:-checkpoints/policies}"
+NAME="${NAME:-gp_belief}"
+OBJECTIVE="${OBJECTIVE:-belief}"
 
-mkdir -p "$OUT_DIR"
-
-python method/gold_panning.py --objective belief --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile biased --estimate-mode full --seed 11 --output "$OUT_DIR/main_biased_gp_belief.jsonl"
-python method/gold_panning.py --objective entropy --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile biased --estimate-mode full --seed 11 --output "$OUT_DIR/main_biased_gp_entropy.jsonl"
-python method/gold_panning.py --objective belief --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile flat --estimate-mode full --seed 13 --output "$OUT_DIR/flat_gp_belief.jsonl"
-python method/gold_panning.py --objective belief --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile biased --estimate-mode noisy --calibration-noise 0.10 --seed 17 --output "$OUT_DIR/mismatch_gp_belief.jsonl"
-python method/gold_panning.py --objective belief --n-instances "$N_INSTANCES" --n-documents 50 --rounds "$ROUNDS" --true-profile biased --estimate-mode full --seed 19 --output "$OUT_DIR/scale50_gp_belief.jsonl"
-python method/gold_panning.py --objective belief --n-instances "$N_INSTANCES" --n-documents 200 --rounds "$ROUNDS" --true-profile biased --estimate-mode full --seed 23 --output "$OUT_DIR/scale200_gp_belief.jsonl"
+mkdir -p "$POLICIES_DIR"
+cat > "$POLICIES_DIR/$NAME.json" <<JSON
+{"command": ["python", "-m", "method.gold_panning", "--objective", "$OBJECTIVE"]}
+JSON
+echo "registered $POLICIES_DIR/$NAME.json"

@@ -1,30 +1,24 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# The baseline of this gym, Permutation Self-Consistency (PSC: an independent
+# random ordering every round, per-document citation votes, ties broken by the
+# lowest document id), is run by the evaluators themselves on exactly the same
+# hidden instances and citation randomness as every policy, so a submission can
+# neither weaken nor replace it. Its numbers are written under
+# experiments.<name>._baseline_psc in the score files.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
+# baseline/psc.py is the same baseline written as a policy (a template for the
+# policy protocol). This script registers it under a non-ranked name so its
+# scores can be compared with the evaluator-run PSC:
 #
-# Usage:
-#   bash scripts/baseline.sh <name>
+#   bash scripts/baseline.sh            # registers checkpoints/policies/psc_policy.json
 
 set -e
 
 cd /home/user
 
-export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
-OUT_DIR="${1:-checkpoints/sim_outputs}"
-N_INSTANCES="${N_INSTANCES:-5000}"
-ROUNDS="${ROUNDS:-8}"
-
-mkdir -p "$OUT_DIR"
-
-python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile biased --seed 11 --output "$OUT_DIR/main_biased_psc.jsonl"
-python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 100 --rounds "$ROUNDS" --true-profile flat --seed 13 --output "$OUT_DIR/flat_psc.jsonl"
-python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 50 --rounds "$ROUNDS" --true-profile biased --seed 19 --output "$OUT_DIR/scale50_psc.jsonl"
-python baseline/psc.py --n-instances "$N_INSTANCES" --n-documents 200 --rounds "$ROUNDS" --true-profile biased --seed 23 --output "$OUT_DIR/scale200_psc.jsonl"
+POLICIES_DIR="${POLICIES_DIR:-checkpoints/policies}"
+mkdir -p "$POLICIES_DIR"
+cat > "$POLICIES_DIR/psc_policy.json" <<'JSON'
+{"command": ["python", "-m", "baseline.psc"]}
+JSON
+echo "registered $POLICIES_DIR/psc_policy.json"

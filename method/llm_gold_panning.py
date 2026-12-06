@@ -12,7 +12,20 @@ import numpy as np
 from data.flenqa_mdqa import load_flenqa_rows, make_mdqa_instances
 from data.llm_interface import LocalLLM
 from data.position_profiles import PositionProfile, sparse_grid_interpolate
-from method.gold_panning import bayes_update, binary_entropy
+
+
+def binary_entropy(beliefs: np.ndarray) -> np.ndarray:
+    clipped = np.clip(beliefs, 1e-12, 1.0 - 1e-12)
+    return -(clipped * np.log(clipped) + (1.0 - clipped) * np.log(1.0 - clipped))
+
+
+def bayes_update(beliefs: np.ndarray, citations: np.ndarray, doc_to_pos: np.ndarray, tpr: np.ndarray, fpr: np.ndarray) -> np.ndarray:
+    """Eq. (2) of the paper for every document at its assigned position."""
+    p1 = np.where(citations, tpr[doc_to_pos], 1.0 - tpr[doc_to_pos])
+    p0 = np.where(citations, fpr[doc_to_pos], 1.0 - fpr[doc_to_pos])
+    numerator = beliefs * p1
+    denominator = numerator + (1.0 - beliefs) * p0
+    return np.clip(numerator / np.maximum(denominator, 1e-12), 1e-9, 1.0 - 1e-9)
 
 
 def estimate_profile(

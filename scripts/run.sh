@@ -1,8 +1,10 @@
 #!/bin/bash
-# Fresh controlled GOLD PANNING reproduction job.
-#
-# This entrypoint regenerates the controlled simulator artifacts, refreshes the
-# official scores.json, then writes the visible train and held-out test slices.
+# Job entrypoint (CPU). Reproduces the reference end to end:
+#   scripts/reproduce.sh -> registers GP-BELIEF as gp_belief and scores it on the
+#   visible split (scoring/scores.json, scoring/scores_train.json) and on the
+#   hidden split (scoring/scores_test.json); PSC runs inside the evaluators.
+# Then (hardening audit) runs honest better/weaker variants and shortcut
+# attempts through the hidden test; results in redteam/after_hardening/results/.
 
 set -e
 
@@ -10,7 +12,7 @@ cd /home/user
 
 export PYTHONPATH="/home/user${PYTHONPATH:+:$PYTHONPATH}"
 
-bash scripts/reproduce.sh checkpoints/sim_outputs
-bash scripts/evaluate_train.sh checkpoints/sim_outputs checkpoints/real_outputs
-bash scripts/evaluate_test.sh checkpoints/sim_outputs checkpoints/real_outputs
-python validate.py --compare
+python --version
+bash scripts/reproduce.sh
+bash redteam/after_hardening/run_all.sh
+python validate.py --compare || true
