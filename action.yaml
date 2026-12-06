@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final hardening check at final test size: reference GP-BELIEF reproduction (scores.json/train/test) + audit of better/weaker variants and shortcuts through the hidden test + validate. CPU only."
+notes: "Hardened: hidden test runs the 8-query loop itself (hidden detectors/labels/calibration, internal PSC, fixed ranked entry, worst values on failure); reference GP-BELIEF F1@8 0.890 vs PSC 0.743, 4.29/8 queries; better variants +2-3 SE; all REDTEAM shortcuts closed (see HARDENING.md)."
