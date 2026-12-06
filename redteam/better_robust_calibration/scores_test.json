@@ -50,9 +50,9 @@
     "calibration_mismatch": {
       "results": {
         "gp_belief": {
-          "f1_at_8": 0.9402503027856278,
-          "hit_rate_at_8": 0.9402503027856278,
-          "advantage_over_psc": 0.31162099826165757
+          "f1_at_8": 0.9458161865569273,
+          "hit_rate_at_8": 0.9458161865569273,
+          "advantage_over_psc": 0.3171868820329571
         },
         "psc": {
           "f1_at_8": 0.6286293045239703,

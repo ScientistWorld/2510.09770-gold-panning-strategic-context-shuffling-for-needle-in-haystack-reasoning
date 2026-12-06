@@ -3,8 +3,8 @@
     "main_biased_profile": {
       "results": {
         "gp_belief": {
-          "f1_at_8": 0.7157813105854982,
-          "hit_rate_at_8": 0.7157813105854982,
+          "f1_at_8": 0.7162606978275181,
+          "hit_rate_at_8": 0.7162606978275181,
           "query_count": 8.0
         },
         "gp_entropy": {
@@ -22,7 +22,7 @@
     "query_efficiency": {
       "results": {
         "gp_belief": {
-          "f1_at_matched_query": 0.6564559906940675,
+          "f1_at_matched_query": 0.6589861751152074,
           "queries_to_match_psc": 7.0,
           "query_reduction_pct": 0.125
         },
@@ -36,9 +36,9 @@
     "flat_profile_control": {
       "results": {
         "no_anchoring": {
-          "f1_at_8": 0.9521531100478469,
-          "hit_rate_at_8": 0.9521531100478469,
-          "absolute_advantage_over_psc": 0.001086702911405002
+          "f1_at_8": 0.9559118236472945,
+          "hit_rate_at_8": 0.9559118236472945,
+          "absolute_advantage_over_psc": 0.002672010688042681
         },
         "psc": {
           "f1_at_8": 0.9532398129592519,
@@ -50,9 +50,9 @@
     "calibration_mismatch": {
       "results": {
         "no_anchoring": {
-          "f1_at_8": 0.4748315497423702,
-          "hit_rate_at_8": 0.4748315497423702,
-          "advantage_over_psc": -0.12227180772965085
+          "f1_at_8": 0.4649805447470817,
+          "hit_rate_at_8": 0.4649805447470817,
+          "advantage_over_psc": -0.1321228127249393
         },
         "psc": {
           "f1_at_8": 0.597103357472021,
@@ -64,12 +64,12 @@
     "context_scaling": {
       "results": {
         "no_anchoring_n200": {
-          "f1_at_8": 0.6732751784298177,
-          "advantage_over_psc": 0.1320210530172764
+          "f1_at_8": 0.6600660066006601,
+          "advantage_over_psc": 0.1188118811881188
         },
         "no_anchoring_n50": {
-          "f1_at_8": 0.8074484944532488,
-          "advantage_over_psc": 0.10917263238428332
+          "f1_at_8": 0.7984084880636605,
+          "advantage_over_psc": 0.10013262599469497
         },
         "psc_n200": {
           "f1_at_8": 0.5412541254125413,

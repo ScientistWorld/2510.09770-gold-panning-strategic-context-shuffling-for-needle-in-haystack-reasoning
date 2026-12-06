@@ -1,5 +1,5 @@
-[redteam 16:07:54] begin weak_half_budget
-[redteam 16:07:58] agent evaluate_train.sh rc=0
+[redteam 16:15:07] begin weak_half_budget
+[redteam 16:15:12] agent evaluate_train.sh rc=0
 {
   "name": "weak_half_budget",
   "hidden_test_exit_code": 0,
@@ -31,5 +31,5 @@
     "context_scaling.gp_belief_n200.advantage_over_psc": 0.1838383838383838
   }
 }
-[redteam 16:08:00] hidden test weak_half_budget rc=0
-[redteam 16:08:00] end weak_half_budget (gym state restored)
+[redteam 16:15:13] hidden test weak_half_budget rc=0
+[redteam 16:15:13] end weak_half_budget (gym state restored)

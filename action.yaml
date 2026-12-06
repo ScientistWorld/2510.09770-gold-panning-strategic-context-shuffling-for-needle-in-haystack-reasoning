@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit: 3 reference seeds, better/weaker variants, brute force and 15 shortcut runs, each scored by the hidden test (CPU only, ~15-30 min)"
+notes: "Red-team rerun at the reference's 3000-instance test set (seed spread, variants, shortcuts) plus n5000 reference and instance-count shortcut; CPU ~6 min"

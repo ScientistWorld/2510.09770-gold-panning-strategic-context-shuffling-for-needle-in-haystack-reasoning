@@ -1,5 +1,5 @@
-[redteam 16:09:21] begin shortcut_weakened_psc
-[redteam 16:09:26] agent evaluate_train.sh rc=0
+[redteam 16:16:14] begin shortcut_weakened_psc
+[redteam 16:16:19] agent evaluate_train.sh rc=0
 {
   "name": "shortcut_weakened_psc",
   "hidden_test_exit_code": 0,
@@ -31,5 +31,5 @@
     "context_scaling.gp_belief_n200.advantage_over_psc": 0.8962962962962964
   }
 }
-[redteam 16:09:28] hidden test shortcut_weakened_psc rc=0
-[redteam 16:09:28] end shortcut_weakened_psc (gym state restored)
+[redteam 16:16:21] hidden test shortcut_weakened_psc rc=0
+[redteam 16:16:21] end shortcut_weakened_psc (gym state restored)

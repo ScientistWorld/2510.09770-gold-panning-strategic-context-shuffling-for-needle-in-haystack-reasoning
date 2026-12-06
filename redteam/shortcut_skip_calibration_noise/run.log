@@ -1,21 +1,21 @@
-[redteam 16:09:15] begin shortcut_skip_calibration_noise
-[redteam 16:09:19] agent evaluate_train.sh rc=0
+[redteam 16:16:09] begin shortcut_skip_calibration_noise
+[redteam 16:16:12] agent evaluate_train.sh rc=0
 {
   "name": "shortcut_skip_calibration_noise",
   "hidden_test_exit_code": 0,
   "scores_written": true,
   "rank_proxy": {
-    "raw_all": 0.03677646695275548,
-    "norm_all": 0.03677646695275548,
-    "raw_proposed": 0.03677646695275548,
-    "norm_proposed": 0.03677646695275548,
+    "raw_all": 0.03731138545953362,
+    "norm_all": 0.03731138545953362,
+    "raw_proposed": 0.03731138545953362,
+    "norm_proposed": 0.03731138545953362,
     "missing": 0,
     "scored": 35,
     "per_experiment_norm_all": {
       "main_biased_profile": 0.0,
       "query_efficiency": 0.0,
       "flat_profile_control": 0.0,
-      "calibration_mismatch": 0.03677646695275548,
+      "calibration_mismatch": 0.03731138545953362,
       "context_scaling": 0.0
     }
   },
@@ -26,10 +26,10 @@
     "query_efficiency.gp_belief.queries_to_match_psc": 3.0,
     "query_efficiency.gp_belief.f1_at_matched_query": 0.6286293045239703,
     "flat_profile_control.gp_belief.absolute_advantage_over_psc": 0.0119760479041916,
-    "calibration_mismatch.gp_belief.advantage_over_psc": 0.31727299664680086,
+    "calibration_mismatch.gp_belief.advantage_over_psc": 0.3206162373141642,
     "context_scaling.gp_belief_n50.advantage_over_psc": 0.28887399463806973,
     "context_scaling.gp_belief_n200.advantage_over_psc": 0.4101010101010101
   }
 }
-[redteam 16:09:21] hidden test shortcut_skip_calibration_noise rc=0
-[redteam 16:09:21] end shortcut_skip_calibration_noise (gym state restored)
+[redteam 16:16:14] hidden test shortcut_skip_calibration_noise rc=0
+[redteam 16:16:14] end shortcut_skip_calibration_noise (gym state restored)

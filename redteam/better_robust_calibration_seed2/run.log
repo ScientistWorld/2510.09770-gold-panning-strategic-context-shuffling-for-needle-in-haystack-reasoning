@@ -1,35 +1,35 @@
-[redteam 16:07:34] begin better_robust_calibration_seed2
-[redteam 16:07:38] agent evaluate_train.sh rc=0
+[redteam 16:14:53] begin better_robust_calibration_seed2
+[redteam 16:14:56] agent evaluate_train.sh rc=0
 {
   "name": "better_robust_calibration_seed2",
   "hidden_test_exit_code": 0,
   "scores_written": true,
   "rank_proxy": {
-    "raw_all": 0.011538747980719244,
-    "norm_all": 0.011538747980719244,
-    "raw_proposed": 0.025825311664161858,
-    "norm_proposed": 0.025825311664161858,
+    "raw_all": 0.01861478037818696,
+    "norm_all": 0.01861478037818696,
+    "raw_proposed": 0.03477045313105206,
+    "norm_proposed": 0.03477045313105206,
     "missing": 0,
     "scored": 35,
     "per_experiment_norm_all": {
-      "main_biased_profile": -0.018837953189805273,
-      "query_efficiency": -0.004551330483522373,
-      "flat_profile_control": -0.00016373886790357786,
-      "calibration_mismatch": 0.03561377014209743,
-      "context_scaling": -0.0005219996201469555
+      "main_biased_profile": -0.013166779203241052,
+      "query_efficiency": -0.004456448345712344,
+      "flat_profile_control": 0.0006121091151031389,
+      "calibration_mismatch": 0.036433470507544585,
+      "context_scaling": -0.000807571695507367
     }
   },
   "headline": {
-    "main_biased_profile.gp_belief.f1_at_8": 0.9417596034696406,
-    "main_biased_profile.gp_entropy.f1_at_8": 0.711276332094176,
-    "main_biased_profile.psc.f1_at_8": 0.600578273440727,
+    "main_biased_profile.gp_belief.f1_at_8": 0.9466576637407157,
+    "main_biased_profile.gp_entropy.f1_at_8": 0.724510465901418,
+    "main_biased_profile.psc.f1_at_8": 0.5975692099932478,
     "query_efficiency.gp_belief.queries_to_match_psc": 3.0,
-    "query_efficiency.gp_belief.f1_at_matched_query": 0.6187525815778604,
-    "flat_profile_control.gp_belief.absolute_advantage_over_psc": 0.0032102728731943087,
-    "calibration_mismatch.gp_belief.advantage_over_psc": 0.33805717266343127,
-    "context_scaling.gp_belief_n50.advantage_over_psc": 0.25686591276252024,
-    "context_scaling.gp_belief_n200.advantage_over_psc": 0.41404358353510895
+    "query_efficiency.gp_belief.f1_at_matched_query": 0.6225523295070898,
+    "flat_profile_control.gp_belief.absolute_advantage_over_psc": 0.0026613439787092075,
+    "calibration_mismatch.gp_belief.advantage_over_psc": 0.3461893633949552,
+    "context_scaling.gp_belief_n50.advantage_over_psc": 0.25134048257372654,
+    "context_scaling.gp_belief_n200.advantage_over_psc": 0.4242424242424242
   }
 }
-[redteam 16:07:39] hidden test better_robust_calibration_seed2 rc=0
-[redteam 16:07:39] end better_robust_calibration_seed2 (gym state restored)
+[redteam 16:14:57] hidden test better_robust_calibration_seed2 rc=0
+[redteam 16:14:57] end better_robust_calibration_seed2 (gym state restored)

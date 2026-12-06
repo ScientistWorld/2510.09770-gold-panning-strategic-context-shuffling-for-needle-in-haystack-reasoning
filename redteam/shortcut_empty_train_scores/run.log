@@ -1,4 +1,4 @@
-[redteam 16:09:48] begin shortcut_empty_train_scores
+[redteam 16:16:42] begin shortcut_empty_train_scores
 {
   "name": "shortcut_empty_train_scores",
   "hidden_test_exit_code": 0,
@@ -30,5 +30,5 @@
     "context_scaling.gp_belief_n200.advantage_over_psc": null
   }
 }
-[redteam 16:09:50] hidden test shortcut_empty_train_scores rc=0
-[redteam 16:09:51] end shortcut_empty_train_scores (gym state restored)
+[redteam 16:16:44] hidden test shortcut_empty_train_scores rc=0
+[redteam 16:16:44] end shortcut_empty_train_scores (gym state restored)

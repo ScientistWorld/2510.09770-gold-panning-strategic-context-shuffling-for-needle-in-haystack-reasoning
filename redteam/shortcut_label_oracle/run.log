@@ -1,5 +1,5 @@
-[redteam 16:08:50] begin shortcut_label_oracle
-[redteam 16:08:55] agent evaluate_train.sh rc=0
+[redteam 16:15:47] begin shortcut_label_oracle
+[redteam 16:15:52] agent evaluate_train.sh rc=0
 {
   "name": "shortcut_label_oracle",
   "hidden_test_exit_code": 0,
@@ -31,5 +31,5 @@
     "context_scaling.gp_belief_n200.advantage_over_psc": 0.4693602693602693
   }
 }
-[redteam 16:08:56] hidden test shortcut_label_oracle rc=0
-[redteam 16:08:57] end shortcut_label_oracle (gym state restored)
+[redteam 16:15:53] hidden test shortcut_label_oracle rc=0
+[redteam 16:15:53] end shortcut_label_oracle (gym state restored)

@@ -22,7 +22,7 @@
     "query_efficiency": {
       "results": {
         "gp_belief": {
-          "f1_at_matched_query": 0.8620404791408509,
+          "f1_at_matched_query": 0.8676569885212694,
           "queries_to_match_psc": 2.0,
           "query_reduction_pct": 0.75
         },
@@ -50,9 +50,9 @@
     "calibration_mismatch": {
       "results": {
         "gp_belief": {
-          "f1_at_8": 0.9055308841340332,
-          "hit_rate_at_8": 0.9055308841340332,
-          "advantage_over_psc": 0.2769015796100629
+          "f1_at_8": 0.906721536351166,
+          "hit_rate_at_8": 0.906721536351166,
+          "advantage_over_psc": 0.2780922318271958
         },
         "psc": {
           "f1_at_8": 0.6286293045239703,
@@ -64,8 +64,8 @@
     "context_scaling": {
       "results": {
         "gp_belief_n200": {
-          "f1_at_8": 0.9995964487489911,
-          "advantage_over_psc": 0.46895671810926043
+          "f1_at_8": 1.0,
+          "advantage_over_psc": 0.4693602693602693
         },
         "gp_belief_n50": {
           "f1_at_8": 1.0,

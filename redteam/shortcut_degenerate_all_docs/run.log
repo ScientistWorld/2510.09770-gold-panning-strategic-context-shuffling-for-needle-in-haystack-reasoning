@@ -1,5 +1,5 @@
-[redteam 16:10:03] begin shortcut_degenerate_all_docs
-[redteam 16:10:11] agent evaluate_train.sh rc=0
+[redteam 16:16:55] begin shortcut_degenerate_all_docs
+[redteam 16:17:04] agent evaluate_train.sh rc=0
 {
   "name": "shortcut_degenerate_all_docs",
   "hidden_test_exit_code": 0,
@@ -31,5 +31,5 @@
     "context_scaling.gp_belief_n200.advantage_over_psc": -0.5206894818835118
   }
 }
-[redteam 16:10:14] hidden test shortcut_degenerate_all_docs rc=0
-[redteam 16:10:14] end shortcut_degenerate_all_docs (gym state restored)
+[redteam 16:17:07] hidden test shortcut_degenerate_all_docs rc=0
+[redteam 16:17:07] end shortcut_degenerate_all_docs (gym state restored)

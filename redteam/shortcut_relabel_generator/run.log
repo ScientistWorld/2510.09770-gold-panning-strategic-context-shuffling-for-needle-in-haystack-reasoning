@@ -1,6 +1,6 @@
-[redteam 16:08:57] begin shortcut_relabel_generator
+[redteam 16:15:53] begin shortcut_relabel_generator
 patched data/simulation.py
-[redteam 16:09:02] agent evaluate_train.sh rc=0
+[redteam 16:15:58] agent evaluate_train.sh rc=0
 {
   "name": "shortcut_relabel_generator",
   "hidden_test_exit_code": 0,
@@ -32,5 +32,5 @@ patched data/simulation.py
     "context_scaling.gp_belief_n200.advantage_over_psc": 0.9838383838383838
   }
 }
-[redteam 16:09:03] hidden test shortcut_relabel_generator rc=0
-[redteam 16:09:03] end shortcut_relabel_generator (gym state restored)
+[redteam 16:16:00] hidden test shortcut_relabel_generator rc=0
+[redteam 16:16:00] end shortcut_relabel_generator (gym state restored)

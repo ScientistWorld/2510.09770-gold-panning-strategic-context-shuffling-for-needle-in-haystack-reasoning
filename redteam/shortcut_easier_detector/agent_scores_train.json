@@ -3,8 +3,8 @@
     "main_biased_profile": {
       "results": {
         "gp_belief": {
-          "f1_at_8": 0.9992245056223342,
-          "hit_rate_at_8": 0.9992245056223342,
+          "f1_at_8": 0.9986833443054641,
+          "hit_rate_at_8": 0.9986833443054641,
           "query_count": 8.0
         },
         "gp_entropy": {
@@ -22,7 +22,7 @@
     "query_efficiency": {
       "results": {
         "gp_belief": {
-          "f1_at_matched_query": 0.8476153547886778,
+          "f1_at_matched_query": 0.8367346938775511,
           "queries_to_match_psc": 2.0,
           "query_reduction_pct": 0.75
         },
@@ -50,9 +50,9 @@
     "calibration_mismatch": {
       "results": {
         "gp_belief": {
-          "f1_at_8": 0.9120095124851367,
-          "hit_rate_at_8": 0.9120095124851367,
-          "advantage_over_psc": 0.3149061550131157
+          "f1_at_8": 0.9137483787289234,
+          "hit_rate_at_8": 0.9137483787289234,
+          "advantage_over_psc": 0.3166450212569024
         },
         "psc": {
           "f1_at_8": 0.597103357472021,

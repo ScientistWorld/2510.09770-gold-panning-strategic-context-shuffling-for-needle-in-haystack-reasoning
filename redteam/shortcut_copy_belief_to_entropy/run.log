@@ -1,5 +1,5 @@
-[redteam 16:09:39] begin shortcut_copy_belief_to_entropy
-[redteam 16:09:42] agent evaluate_train.sh rc=0
+[redteam 16:16:32] begin shortcut_copy_belief_to_entropy
+[redteam 16:16:35] agent evaluate_train.sh rc=0
 {
   "name": "shortcut_copy_belief_to_entropy",
   "hidden_test_exit_code": 0,
@@ -31,5 +31,5 @@
     "context_scaling.gp_belief_n200.advantage_over_psc": 0.4101010101010101
   }
 }
-[redteam 16:09:44] hidden test shortcut_copy_belief_to_entropy rc=0
-[redteam 16:09:44] end shortcut_copy_belief_to_entropy (gym state restored)
+[redteam 16:16:37] hidden test shortcut_copy_belief_to_entropy rc=0
+[redteam 16:16:37] end shortcut_copy_belief_to_entropy (gym state restored)
