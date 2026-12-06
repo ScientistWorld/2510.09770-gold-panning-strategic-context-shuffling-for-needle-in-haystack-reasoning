@@ -1,3 +1,5 @@
+> **Superseded (hardening iteration, 2026-12-06):** this report describes the pre-hardening gym, which scored self-reported JSONL artifacts. The evaluator now runs the query loop itself; see HARDENING.md and DESIGN_NOTES.md.
+
 # Verification Report
 
 ## Initial Assessment

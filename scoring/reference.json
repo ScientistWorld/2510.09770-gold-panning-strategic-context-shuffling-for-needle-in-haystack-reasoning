@@ -1,5 +1,5 @@
 {
-  "_note": "Results under experiments.*.results are the paper's reported numbers for the closest reported setting (read from the figures where the text gives none). The gym is a controlled simulation of a black-box LLM citation detector whose position profiles are drawn around the paper's calibrated real-model profiles (Fig. 6), N=100/200/500, k=1, T=8; the paper's own numbers come from real Gemma-3/OLMo-3 runs (Figs. 2 and 4) or from its own differently parameterised simulator (Fig. 5), so they are context, not targets the gym must match. The full set of reported numbers is kept in _paper_reported.",
+  "_note": "Results under experiments.*.results are the paper's reported numbers for the closest reported setting that is on this gym's scale (read from the figures where the text gives none). The gym is a controlled simulation of a black-box LLM citation detector whose position profiles are drawn around the paper's calibrated real-model profiles (Fig. 6), with N=100/200/500, k=1, T=8; the paper's own numbers come from real Gemma-3/OLMo-3 runs (Figs. 2 and 4) or, for N>100 and the noise sweep, from its own differently parameterised simulator (Fig. 5), which are kept in _paper_reported as context, not targets. The hardening iteration did not change any setup to move a score toward a paper number.",
   "_paper_reported": {
     "fig2_f1_by_iteration_1_2_4_8": {
       "MonoRel": {
@@ -330,19 +330,39 @@
   },
   "experiments": {
     "main_biased_profile": {
-      "description": "Standard setting: N=100 candidate documents, one relevant, eight black-box queries, detectors with position-dependent citation rates (80 hidden detector profiles x 50 instances). Paper values: Gemma-3-12B PIR, Fig. 2 (real LLM, not this gym's scale).",
-      "weight": 0.25,
+      "description": "Standard setting and larger candidate sets: one relevant document, eight black-box queries, detectors with position-dependent citation rates. N=100 (160 hidden detector profiles x 50 instances), N=200 and N=500 (80 profiles x 50 instances each). Paper values: N=100, Gemma-3-12B PIR, Fig. 2 (real LLM). The paper reports N>100 only from its own simulator with a different detector family (Fig. 5c: delta F1 0.44 at N~200, 0.54 at N=500); those numbers are not on this gym's scale and are kept in _paper_reported.",
+      "weight": 0.45,
       "primary_metric": "advantage_over_psc",
       "metrics": {
         "advantage_over_psc": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Top-1 F1 after the eighth query minus the F1 of the evaluator-run permutation self-consistency baseline on the same instances."
+          "description": "N=100: top-1 F1 after the eighth query minus the F1 of the evaluator-run permutation self-consistency baseline on the same instances."
+        },
+        "advantage_over_psc_n200": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "N=200: top-1 F1 after the eighth query minus the evaluator-run baseline's F1 on the same instances."
+        },
+        "advantage_over_psc_n500": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "N=500: top-1 F1 after the eighth query minus the evaluator-run baseline's F1 on the same instances."
         },
         "f1_at_8": {
           "higher_is_better": true,
           "coefficient": 0.0,
-          "description": "Top-1 F1 after the eighth query (reported; not weighted separately because it equals advantage_over_psc plus a fixed baseline value)."
+          "description": "N=100 top-1 F1 after the eighth query (reported; equals advantage_over_psc plus a fixed baseline value, so not weighted separately)."
+        },
+        "f1_at_8_n200": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "N=200 top-1 F1 after the eighth query (reported)."
+        },
+        "f1_at_8_n500": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "N=500 top-1 F1 after the eighth query (reported)."
         }
       },
       "results": {
@@ -359,7 +379,7 @@
       }
     },
     "query_efficiency": {
-      "description": "Query efficiency on the standard setting: how many queries the search needs to reach the baseline's eight-query F1, and its F1 averaged over the query budget. Paper values: Gemma-3-12B (GP-BELIEF reaches PSC's iteration-8 F1 by iteration 4; PIR F1 0.88 at iteration 4).",
+      "description": "Query efficiency on the standard N=100 setting: how many queries the search needs to reach the baseline's eight-query F1, and its F1 averaged over the query budget. Paper values: Gemma-3-12B (GP-BELIEF reaches PSC's iteration-8 F1 by iteration 4; PIR F1 0.88 at iteration 4).",
       "weight": 0.25,
       "primary_metric": "queries_to_match_psc",
       "metrics": {
@@ -393,7 +413,7 @@
       }
     },
     "calibration_mismatch": {
-      "description": "Robustness: the calibration data come from a detector whose per-position citation rates differ from the deployed one (independent Gaussian noise, std 0.75 on the logit of every TPR/FPR), N=100, eight queries, 80 hidden profiles x 50 instances. Paper values: cross-task calibration, Gemma-3-12B calibrated on MonoRel and evaluated on PIR, Fig. 4.",
+      "description": "Robustness: the calibration data come from a detector whose per-position citation rates differ from the deployed one (independent Gaussian noise, std 0.75 on the logit of every TPR/FPR), N=100, eight queries, 160 hidden profiles x 50 instances. Paper values: cross-task calibration, Gemma-3-12B calibrated on MonoRel and evaluated on PIR, Fig. 4.",
       "weight": 0.2,
       "primary_metric": "advantage_over_psc",
       "metrics": {
@@ -421,49 +441,10 @@
         }
       }
     },
-    "context_scaling": {
-      "description": "Larger candidate sets, N=200 and N=500 (40 hidden profiles x 50 instances each), one relevant document, eight queries. Paper values: the paper's own simulator, Fig. 5c (T=8), whose detector family differs from this gym's; not on this gym's scale.",
-      "weight": 0.2,
-      "primary_metric": "advantage_over_psc_n500",
-      "metrics": {
-        "advantage_over_psc_n200": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Top-1 F1 after eight queries minus the evaluator-run baseline's F1, N=200."
-        },
-        "advantage_over_psc_n500": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Top-1 F1 after eight queries minus the evaluator-run baseline's F1, N=500."
-        },
-        "f1_at_8_n200": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Top-1 F1 after eight queries, N=200 (reported)."
-        },
-        "f1_at_8_n500": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Top-1 F1 after eight queries, N=500 (reported)."
-        }
-      },
-      "results": {
-        "gp_belief": {
-          "type": "proposed",
-          "advantage_over_psc_n200": 0.44,
-          "advantage_over_psc_n500": 0.54
-        },
-        "psc": {
-          "type": "baseline",
-          "advantage_over_psc_n200": 0.0,
-          "advantage_over_psc_n500": 0.0
-        }
-      }
-    },
     "flat_profile_control": {
-      "description": "Constraint: detectors with no position structure (flat citation rates), N=100, eight queries, 40 hidden profiles x 50 instances. Reordering cannot help here, and a method must not lose to the baseline. Paper values: Gemma-3-27B (flat profile), Fig. 2, where all methods converge.",
+      "description": "Constraint: detectors with no position structure (flat citation rates), N=100, eight queries, 80 hidden profiles x 50 instances. Reordering cannot help here and a method must not lose to the baseline; the scored constraint is shortfall_vs_psc (0 is its bound), f1_at_8 is the measured quantity. Paper values: Gemma-3-27B (flat profile), Fig. 2, where all methods converge.",
       "weight": 0.1,
-      "primary_metric": "shortfall_vs_psc",
+      "primary_metric": "f1_at_8",
       "metrics": {
         "shortfall_vs_psc": {
           "higher_is_better": false,

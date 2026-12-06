@@ -1,29 +1,14 @@
-# Train/Test Evaluation Design Notes
+# Train/Test Evaluation Design Notes (after hardening)
+
+## Design
+
+- The evaluators run the experiment themselves (`eval/train/evaluate.py`, `eval/test/evaluate.py`; standard library only, no imports from `data/` or `method/`, no shared code between the two). They draw the detector profiles, calibration counts, relevant documents and citation randomness, run the PSC baseline, and query every policy registered in `checkpoints/policies/*.json` round by round through the JSON-lines protocol in `data/policy_io.py`.
+- Train and test differ only in their seed (`_SECRET`): different detector profiles and questions from the same family, comparable difficulty (reference: main advantage 0.159 train vs 0.139 test, queries-to-match 4.21 vs 4.31, from the first hardening job at half the final size).
+- Detector family: half of the profiles warp and rescale the paper's calibrated real-model profiles (Fig. 6), half are parametric primacy/recency curves. All get random bumps and per-position jitter, and some have FPR rising toward the end. Flat profiles form the control. Calibration = K=11 grid x 50 trials. In the mismatch setting the calibration counts come from a logit-noise-shifted copy of the profile.
+- Fixed scored set: the ranked entry `gp_belief` is always written (worst values if missing, crashed or invalid). Every other registered policy is scored under its own name. A previous score file is deleted before anything runs, and worst-value placeholders are written first.
+- Paired comparisons: citation randomness is fixed per (question, round, document), so all policies, and the baseline, see identical randomness.
 
 ## Checks
 
-- Reviewed `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side. They call `eval/train/` and `eval/test/` respectively, write `scoring/scores_train.json` and `scoring/scores_test.json`, and pass `bash -n`.
-- Checked for train/test cross-imports, hardcoded `METHOD_NAME` defaults, and paper-agreement metric names. No cross-imports or method-name defaults were found.
-- Confirmed the split evaluates saved JSONL artifacts rather than importing or running `method/`.
-- Confirmed no `scoring/scores_train.json` or `scoring/scores_test.json` stubs exist.
-
-## Changes
-
-- Fixed the main design weakness: `eval/train/evaluate_outputs.py` and `eval/test/evaluate_outputs.py` no longer score only fixed canonical filenames. They now discover compatible artifacts from disk for the visible and held-out slices:
-  - `main_biased_<method>.jsonl`
-  - `flat_<method>.jsonl`
-  - `mismatch_<method>.jsonl`
-  - `scale50_<method>.jsonl`
-  - `scale200_<method>.jsonl`
-- Kept the canonical paper-method outputs supported, while allowing future improve-mode variants to appear in train/test scores instead of being silently ignored.
-- Preserved baseline-relative constraints by requiring PSC artifacts for experiments that compute advantage or query-reduction metrics.
-- Kept `eval/test/` restricted to the same experiment/method entries found in `scoring/scores_train.json` when that file exists, so train/test gaps reflect slice generalization rather than method-enumeration drift.
-- Added the required `description` field to every nonzero metric entry in `scoring/reference.json`.
-- Removed wording in `reference.json` that could be mistaken for paper-agreement scoring. Metrics now describe retrieval quality, query efficiency, calibration accuracy, and baseline-relative constraints directly.
-
-## Runtime Concerns for Next Iteration
-
-- I did not run the Python evaluators or generate train/test score files in this design pass. The runner should verify that dynamic method discovery produces the same canonical methods as before plus any extra submitted artifacts.
-- `query_efficiency` now scores every discovered `main_biased_<method>.jsonl`, including `gp_entropy` if present. This is intentional anti-shortcut coverage, but the runner should confirm the downstream scorer tolerates methods that are not listed under `results` in `scoring/reference.json`.
-- The split is a deterministic 50/50 query partition plus metric triangulation. If the number of generated instances is reduced in a future run, the runner should check that each slice remains nonempty and not saturated.
-- Optional real FLenQA scoring still uses the canonical real artifact filenames only. That diagnostic is gated by `INCLUDE_REAL_SCORES` and remains secondary to the core simulated train/test split.
+- `python validate.py` passes; import separation and train/test independence hold.
+- Audit runs (`redteam/after_hardening/`): honest better variants beat the reference beyond paired noise. Weaker variants, the paper's GP-ENTROPY ablation and all shortcut attempts score below it. See HARDENING.md.

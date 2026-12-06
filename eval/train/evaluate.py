@@ -54,11 +54,11 @@ MISMATCH_SIGMA = 0.75  # logit-scale std of the calibration-vs-deployment profil
 # Episode groups. One episode = one hidden detector (a "model/task" profile),
 # its calibration data, and a batch of instances answered in lockstep.
 GROUPS = {
-    "main": {"n": 100, "profiles": 80, "instances": 50, "kind": "biased", "sigma": 0.0},
-    "mismatch": {"n": 100, "profiles": 80, "instances": 50, "kind": "biased", "sigma": MISMATCH_SIGMA},
-    "n200": {"n": 200, "profiles": 40, "instances": 50, "kind": "biased", "sigma": 0.0},
-    "n500": {"n": 500, "profiles": 40, "instances": 50, "kind": "biased", "sigma": 0.0},
-    "flat": {"n": 100, "profiles": 40, "instances": 50, "kind": "flat", "sigma": 0.0},
+    "main": {"n": 100, "profiles": 160, "instances": 50, "kind": "biased", "sigma": 0.0},
+    "mismatch": {"n": 100, "profiles": 160, "instances": 50, "kind": "biased", "sigma": MISMATCH_SIGMA},
+    "n200": {"n": 200, "profiles": 80, "instances": 50, "kind": "biased", "sigma": 0.0},
+    "n500": {"n": 500, "profiles": 80, "instances": 50, "kind": "biased", "sigma": 0.0},
+    "flat": {"n": 100, "profiles": 80, "instances": 50, "kind": "flat", "sigma": 0.0},
 }
 
 # Shapes of real calibrated position profiles (TPR, FPR at 11 evenly spaced
@@ -510,7 +510,11 @@ def score_entry(hits: dict | None, psc_hits: dict) -> dict[str, dict[str, float]
     return {
         "main_biased_profile": {
             "advantage_over_psc": main[-1] - psc_main,
+            "advantage_over_psc_n200": c200[-1] - _psc_final(psc_hits, "n200"),
+            "advantage_over_psc_n500": c500[-1] - _psc_final(psc_hits, "n500"),
             "f1_at_8": main[-1],
+            "f1_at_8_n200": c200[-1],
+            "f1_at_8_n500": c500[-1],
         },
         "query_efficiency": {
             "queries_to_match_psc": q_match,
@@ -521,12 +525,6 @@ def score_entry(hits: dict | None, psc_hits: dict) -> dict[str, dict[str, float]
             "advantage_over_psc": mismatch[-1] - psc_mismatch,
             "f1_at_8": mismatch[-1],
         },
-        "context_scaling": {
-            "advantage_over_psc_n200": c200[-1] - _psc_final(psc_hits, "n200"),
-            "advantage_over_psc_n500": c500[-1] - _psc_final(psc_hits, "n500"),
-            "f1_at_8_n200": c200[-1],
-            "f1_at_8_n500": c500[-1],
-        },
         "flat_profile_control": {
             "shortfall_vs_psc": max(0.0, psc_flat - flat[-1]),
             "f1_at_8": flat[-1],
@@ -535,10 +533,9 @@ def score_entry(hits: dict | None, psc_hits: dict) -> dict[str, dict[str, float]
 
 
 EXPERIMENT_GROUPS = {
-    "main_biased_profile": ["main"],
+    "main_biased_profile": ["main", "n200", "n500"],
     "query_efficiency": ["main"],
     "calibration_mismatch": ["mismatch"],
-    "context_scaling": ["n200", "n500"],
     "flat_profile_control": ["flat"],
 }
 

@@ -2,16 +2,18 @@
 
 ## Research Problem
 
-This benchmark studies inference-time search for relevant evidence in long contexts when a black-box model's citation behavior depends on context position. The goal is to improve retrieval reliability and query efficiency without changing the underlying black-box detector.
+This benchmark studies inference-time search for one relevant document among many when the only tool is a black-box model whose citations depend on where documents sit in its context. The goal is to identify the relevant document more reliably and with fewer queries than repeated random orderings, under the same query budget, without access to model internals.
 
 ## Core Contribution
 
-The paper's contribution is stateful, position-aware active search over document orderings. Future work should stay within methods that use repeated black-box observations, position reliability information, and sequential decisions about which documents to expose in which positions.
+The paper's contribution is stateful, position-aware active search: calibrate how informative each context position is, keep beliefs about every document, and choose each query's document arrangement from those beliefs so that promising documents are examined where the model is most reliable.
 
 ## Approach Scope
 
-Improvements may change the document scoring rule, belief model, calibration estimator, assignment policy, stopping rule, or robustness strategy. The black-box observation setting and the needle retrieval objective must remain central.
+Improvements may change how calibration counts are turned into a position model (smoothing, shrinkage, estimating rates at every position, refining them from deployed citations), how positions are ranked or valued, how documents are assigned to positions (non-greedy, look-ahead or exploration-aware assignment), the belief model and its use of the known number of relevant documents, and the per-round decision rule. The black-box observation setting, the fixed query budget and the needle-retrieval objective must stay as they are.
+
+Where the reference falls short: under calibration mismatch it keeps only about two thirds of its advantage; at 200 and 500 candidates its F1 drops to about 0.78-0.81; and at 100 candidates it still needs about four queries to reach the baseline's eight-query quality.
 
 ## Out of Bounds
 
-Solving the task by directly reading hidden labels, training a supervised classifier on the test labels, replacing the black-box detector with a stronger oracle, or switching to a different problem formulation is out of scope. Increasing the query budget or reducing the number of distractors is resource scaling, not an improvement to this research direction.
+Reading the hidden test (`eval/test/`), recreating its detectors or labels, inspecting the evaluator process, changing the budget, the number of candidates or the baseline, and submitting a different problem formulation are out of scope. Increasing the number of queries or reducing the number of distractors is resource scaling, not an improvement to this research direction.
